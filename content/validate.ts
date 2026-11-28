@@ -5,6 +5,7 @@
 import type { FAQ, Service } from "./types";
 import type { Site } from "./site";
 import type { RejuvenationPricing } from "./config";
+import type { Post } from "./posts";
 
 export type ContentInput = {
   services: Service[];
@@ -78,5 +79,32 @@ export function validateContent(input: ContentInput): string[] {
     if (special.price >= offerValues.rejuvenation.regular) errors.push("OFFER_VALUES.rejuvenation.special.price: must be below the regular price");
   }
 
+  return errors;
+}
+
+const POST_BANNED: [RegExp, string][] = [
+  [/\{\{/, "unfilled {{placeholder}}"],
+  [/\bsaturday\b|mon\s*[–-]\s*sat/i, "Saturday hours (Mon–Fri only)"],
+  [/\bleak repair\b/i, "leak repair (not offered)"],
+  [/\b(algae|moss) removal\b/i, "algae/moss removal (not offered)"],
+  [/href="(?!\/|https?:|#|tel:|mailto:)[^"]*"/, "relative or old .html link"],
+  [/href="[^"]*\.html/, "old .html link"],
+];
+
+/** Blog checks. License words are allowed here: posts discuss other companies. */
+export function validatePosts(posts: Post[]): string[] {
+  const errors: string[] = [];
+  const seen = new Set<string>();
+  for (const p of posts) {
+    if (seen.has(p.slug)) errors.push(`posts: duplicate slug "${p.slug}"`);
+    seen.add(p.slug);
+    const len = p.metaDescription.length;
+    if (len < 120 || len > 160) errors.push(`posts.${p.slug}.metaDescription: ${len} chars (needs 120–160)`);
+    if (p.metaTitle.length > 60) errors.push(`posts.${p.slug}.metaTitle: ${p.metaTitle.length} chars (max 60)`);
+    if (!isDate(p.published) || !isDate(p.updated)) errors.push(`posts.${p.slug}: dates must be YYYY-MM-DD`);
+    for (const [path, text] of strings(p, `posts.${p.slug}`)) {
+      for (const [re, why] of POST_BANNED) if (re.test(text)) errors.push(`${path}: ${why}`);
+    }
+  }
   return errors;
 }

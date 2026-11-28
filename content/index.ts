@@ -3,13 +3,17 @@ import { services } from "./services";
 import { faqs } from "./faqs";
 import { site } from "./site";
 import { LICENSED, OFFER_VALUES } from "./config";
-import { validateContent } from "./validate";
+import { validateContent, validatePosts } from "./validate";
+import { posts } from "./posts";
 import type { Service } from "./types";
 
-export { services, faqs, site };
+export { services, faqs, site, posts };
 export * from "./types";
 
-const errors = validateContent({ services, faqs, site, licensed: LICENSED, offerValues: OFFER_VALUES });
+const errors = [
+  ...validateContent({ services, faqs, site, licensed: LICENSED, offerValues: OFFER_VALUES }),
+  ...validatePosts(posts),
+];
 if (errors.length) throw new Error("Content validation failed:\n  - " + errors.join("\n  - "));
 
 export function getService(slug: string): Service | undefined {
@@ -25,4 +29,8 @@ const OFFER_ORDER = ["roof-rejuvenation", "metal-roof-screw-down", "roof-coating
 /** The three headline offers, in order. */
 export function offerServices(): Service[] {
   return OFFER_ORDER.map((slug) => getService(slug)).filter((s): s is Service => Boolean(s));
+}
+
+export function getPost(slug: string) {
+  return posts.find((p) => p.slug === slug);
 }

@@ -2,6 +2,7 @@
 import { LICENSED } from "@/content/config";
 import { site } from "@/content/site";
 import type { FAQ, Service } from "@/content/types";
+import type { Post } from "@/content/posts";
 import { currentPrice } from "./pricing";
 
 const abs = (path: string) => new URL(path, site.url).toString();
@@ -68,5 +69,21 @@ export function breadcrumbSchema(crumbs: Crumb[]) {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: abs(c.path) })),
+  };
+}
+
+export function articleSchema(p: Post) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: p.title,
+    description: p.metaDescription,
+    datePublished: p.published,
+    dateModified: p.updated,
+    url: abs(`/blog/${p.slug}`),
+    mainEntityOfPage: abs(`/blog/${p.slug}`),
+    image: abs("/og.png"),
+    author: { "@id": BUSINESS_ID },
+    publisher: { "@id": BUSINESS_ID },
   };
 }
