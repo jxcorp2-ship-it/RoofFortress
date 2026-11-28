@@ -3,11 +3,13 @@ import { validateContent, type ContentInput } from "@/content/validate";
 import { services } from "@/content/services";
 import { faqs } from "@/content/faqs";
 import { site } from "@/content/site";
-import { COATING, LICENSED, OFFER_VALUES } from "@/content/config";
+import { COATING, LAUNCH, LICENSED, OFFER_VALUES } from "@/content/config";
+import { home } from "@/content/home";
+import { launchLine } from "@/content";
 import type { OfferBlock, Service } from "@/content/types";
 
 function real(): ContentInput {
-  return { services, faqs, site, licensed: LICENSED, offerValues: OFFER_VALUES, coating: COATING };
+  return { services, faqs, site, home, licensed: LICENSED, offerValues: OFFER_VALUES, coating: COATING, launch: LAUNCH };
 }
 
 function withService(slug: string, patch: Partial<Service>): ContentInput {
@@ -148,5 +150,41 @@ describe("validateContent", () => {
       const errors = validateContent(withService("metal-roof-screw-down", { pricing: "rejuvenation" }));
       expect(errors.join("\n")).toMatch(/coming-soon/);
     });
+  });
+});
+
+describe("pre-launch mode", () => {
+  test("launchLine names the launch month and weekly capacity", () => {
+    const line = launchLine() ?? "";
+    expect(line).toContain("March 2027");
+    expect(line).toContain("10 roofs a week");
+  });
+
+  test("pre-launch must stay on while not licensed", () => {
+    const input = real();
+    const errors = validateContent({ ...input, launch: { ...input.launch, preLaunch: false } });
+    expect(errors.join("\n")).toMatch(/preLaunch/);
+  });
+
+  test.each(["Book now", "We can come this week.", "Call today", "Same-day quotes", "same day service", "See you tomorrow"])(
+    "'%s' is rejected while pre-launch",
+    (copy) => {
+      const errors = validateContent(withService("roof-inspection", { intro: copy }));
+      expect(errors.join("\n")).toMatch(/pre-launch/);
+    },
+  );
+
+  test("'Book now' in faqs and home copy is rejected while pre-launch", () => {
+    const input = real();
+    const faqErrors = validateContent({ ...input, faqs: [...input.faqs, { q: "When?", a: "Book now." }] });
+    expect(faqErrors.join("\n")).toMatch(/faqs.*pre-launch/);
+    const homeErrors = validateContent({ ...input, home: { ...input.home, hero: { title: "Book now" } } });
+    expect(homeErrors.join("\n")).toMatch(/home.*pre-launch/);
+  });
+
+  test("'Book now' is allowed once launched", () => {
+    const input = withService("roof-inspection", { intro: "Book now." });
+    const errors = validateContent({ ...input, licensed: { active: true, licenseNumber: "1" }, launch: { ...input.launch, preLaunch: false } });
+    expect(errors).toEqual([]);
   });
 });

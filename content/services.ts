@@ -1,4 +1,5 @@
 import type { Service } from "./types";
+import { capacityLine, cta } from "./launch";
 
 /**
  * Order matters: the three headline offers first (rejuvenation, screw-down, coating),
@@ -41,7 +42,7 @@ export const services: Service[] = [
     ],
     callout: {
       title: "Is your roof a candidate?",
-      text: "Most asphalt shingle roofs between 5 and 22 years old qualify for rejuvenation. Book a free inspection and we'll tell you exactly what to expect, including what you'd save compared with a full replacement.",
+      text: `Most asphalt shingle roofs between 5 and 22 years old qualify for rejuvenation. ${cta.calloutVerb} a free inspection and we'll tell you exactly what to expect, including what you'd save compared with a full replacement.`,
     },
     faqs: [
       {
@@ -97,7 +98,7 @@ export const services: Service[] = [
         title: "Qualified roofs re-treated free if they fail the 12-month check",
         text: "If our inspection says your roof qualifies and it doesn't pass the 12-month follow-up check, we re-treat it free.",
       },
-      urgency: "We apply only on dry days above 40°F, so spring and summer dates fill first.",
+      urgency: `We apply only on dry days above 40°F, so spring and summer dates fill first. ${capacityLine}`,
       heroField: {
         name: "roofSize",
         label: "Roof size",
@@ -298,7 +299,7 @@ export const services: Service[] = [
       { title: "Signs of moisture, rot or structural issues", detail: "Caught early, before they need major work." },
     ],
     steps: [
-      { title: "Book in under 2 minutes", detail: "Pick a time online or call us. We confirm and send a reminder before your appointment." },
+      cta.inspectionStep,
       { title: "On-site assessment (45–60 min)", detail: "We walk the full roof and perimeter, check all 25 points and photograph every issue. You're welcome to come along." },
       { title: "Written report before we leave", detail: "You get a written report with photos, and we walk you through every finding in plain language." },
       { title: "No-pressure recommendations", detail: "If we find something, we explain your options, including doing nothing. If your roof needs no work, we'll tell you that too." },

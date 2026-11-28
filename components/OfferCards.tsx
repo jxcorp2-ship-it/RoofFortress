@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getService, guaranteeLine, offerServices } from "@/content";
+import { cta, getService, guaranteeLine, offerServices } from "@/content";
 import { PriceTag } from "./PriceTag";
 
 /** The three headline offers plus the free inspection. Pages using it must export revalidate = 86400. */
@@ -39,7 +39,7 @@ export function OfferCards() {
           <h3 className="mt-2 text-xl font-extrabold">{inspection.name}</h3>
           <p className="mt-2 flex-1 text-muted">{inspection.summary}</p>
           <Link href="/#contact" className="btn btn-primary mt-5">
-            Book free inspection
+            {cta.card}
           </Link>
         </article>
       )}

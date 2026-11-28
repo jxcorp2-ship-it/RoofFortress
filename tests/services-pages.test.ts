@@ -63,7 +63,13 @@ describe("offer pages", () => {
     const t = text(html("roof-rejuvenation"));
     expect(t).toContain("re-treat it free");
     expect(t).toContain("transferable");
-    expect(t).toContain("Get my free inspection");
+  });
+
+  test("rejuvenation reads as a March reservation while pre-launch", () => {
+    const t = text(html("roof-rejuvenation"));
+    expect(t).toContain("Reserve my free March inspection");
+    expect(t).not.toContain("Get my free inspection");
+    expect(t).toContain("We book up to 10 roofs a week.");
   });
 
   test("an unconfirmed photo is not presented as our job", () => {

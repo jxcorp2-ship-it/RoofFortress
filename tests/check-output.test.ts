@@ -34,3 +34,8 @@ test("flags the 6-year transferable warranty outside rejuvenation pages", () => 
   expect(checkPage("/services/roof-coating", page("<p>A 6-year transferable warranty</p>")).join("\n")).toMatch(/6-Year Warranty/);
   expect(checkPage("/services/roof-rejuvenation", page("<p>A 6-year transferable warranty</p>"))).toEqual([]);
 });
+
+test("flags Book now", () => {
+  expect(checkPage("/", page("<a>Book now</a>")).join("\n")).toMatch(/Book now/);
+  expect(checkPage("/", page("<a>Reserve Free Inspection</a>"))).toEqual([]);
+});

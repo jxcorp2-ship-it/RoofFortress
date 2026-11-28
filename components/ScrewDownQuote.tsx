@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PRICING_CONFIG as CFG } from "@/content/screwDownPricing";
+import { cta as launchCta } from "@/content/launch";
 import type { ServiceStatus } from "@/content/types";
 import {
   areaFromSquares,
@@ -118,7 +119,7 @@ export function ScrewDownQuote({ status, guarantee }: Props) {
     setError(result.error ?? "");
   }
 
-  const cta = soon ? "Save this estimate & join the waitlist" : "Lock In This Reno Estimate / Schedule Free Roof Inspection";
+  const cta = soon ? "Save this estimate & join the waitlist" : launchCta.quoteLive;
   const breakdown: [string, number][] = [
     ["Base re-screw labor & fasteners", q.baseLabor],
     ["Pitch / height access adjustment", q.access],

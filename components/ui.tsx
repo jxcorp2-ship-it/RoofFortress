@@ -1,6 +1,7 @@
 /** Small shared page pieces: hero, breadcrumbs, FAQ list, call-to-action band. */
 import Link from "next/link";
 import { site } from "@/content/site";
+import { cta } from "@/content/launch";
 import type { FAQ } from "@/content/types";
 import { breadcrumbSchema, faqSchema, type Crumb } from "@/lib/jsonld";
 import { JsonLd } from "./JsonLd";
@@ -77,7 +78,7 @@ export function FAQList({ faqs, title = "Frequently asked questions" }: { faqs: 
   );
 }
 
-export function CTASection({ title = "Book your free 25-point roof inspection", text }: { title?: string; text?: string }) {
+export function CTASection({ title = cta.bandTitle, text }: { title?: string; text?: string }) {
   return (
     <section className="bg-brand-tint">
       <div className="container-x flex flex-col items-start gap-5 py-12 sm:flex-row sm:items-center sm:justify-between">
@@ -87,7 +88,7 @@ export function CTASection({ title = "Book your free 25-point roof inspection", 
         </div>
         <div className="flex flex-wrap gap-3">
           <Link href="/#contact" className="btn btn-primary">
-            Book Free Inspection
+            {cta.button}
           </Link>
           <a href={`tel:${site.phone}`} className="btn btn-outline">
             Call {site.phoneDisplay}

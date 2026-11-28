@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getService, services, site } from "@/content";
+import { cta, getService, services, site } from "@/content";
 import { pageMetadata } from "@/lib/seo";
 import { serviceSchema } from "@/lib/jsonld";
 import { JsonLd } from "@/components/JsonLd";
@@ -53,7 +53,7 @@ export default async function ServicePage({ params }: Props) {
             )}
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="#book" className="btn btn-primary">
-                Book Free Inspection
+                {cta.button}
               </Link>
               <a href={`tel:${site.phone}`} className="btn btn-outline-light">
                 Call {site.phoneDisplay}
@@ -148,7 +148,7 @@ export default async function ServicePage({ params }: Props) {
               </>
             ) : (
               <>
-                <h2 className="h2">Schedule your free roof inspection</h2>
+                <h2 className="h2">{cta.sectionTitle}</h2>
                 <p className="mt-2 mb-6 text-muted">
                   Takes less than 2 minutes. Prefer to call? {site.phoneDisplay} · {site.hoursDisplay}
                 </p>

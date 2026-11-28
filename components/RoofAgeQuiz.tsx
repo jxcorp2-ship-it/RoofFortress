@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { cta } from "@/content/launch";
 import { submitLead } from "./submitLead";
 
 type Option = { value: string; label: string; hint: string; best?: boolean };
@@ -116,7 +117,7 @@ export function RoofAgeQuiz() {
       <div className="card p-6 text-center sm:p-10" role="status">
         <h3 className="text-2xl font-extrabold">Thanks, {done}!</h3>
         <p className="mt-3 text-muted">
-          We got your answers. We&apos;ll call you to go over them and book your free 25-point inspection. Need us sooner? Call{" "}
+          We got your answers. We&apos;ll call you to go over them and {cta.quizNext}. Questions in the meantime? Call{" "}
           <a href="tel:+17753031672" className="font-semibold text-brand-dark">
             (775) 303-1672
           </a>
@@ -175,7 +176,7 @@ export function RoofAgeQuiz() {
         <form onSubmit={onSubmit} className="grid gap-4">
           <div>
             <h3 className="text-xl font-extrabold">Almost done: where should we send your results?</h3>
-            <p className="mt-1 text-sm text-muted">We&apos;ll call you to go over your answers and book your free 25-point inspection. No obligation.</p>
+            <p className="mt-1 text-sm text-muted">We&apos;ll call you to go over your answers and {cta.quizNext}. No obligation.</p>
           </div>
           <div className="hidden" aria-hidden="true">
             <label>

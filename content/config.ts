@@ -43,3 +43,16 @@ export const OFFER_VALUES: { rejuvenation: OfferPricing; screwDown: OfferPricing
     tiers: [],
   },
 };
+
+/**
+ * Pre-launch (owner, 2026-11-28): no work of any kind until the license is issued; jobs start March 2027.
+ * While `preLaunch` is true every CTA reads as a reservation, the date picker starts at `startsOn`, and
+ * "book now / today / this week / same-day / tomorrow" copy fails the build. It must stay true while
+ * LICENSED.active is false. TODO(owner): set preLaunch to false when jobs start.
+ */
+export const LAUNCH: { preLaunch: boolean; label: string; startsOn: string /* YYYY-MM-DD */; capacityPerWeek: number } = {
+  preLaunch: true,
+  label: "March 2027",
+  startsOn: "2027-03-01",
+  capacityPerWeek: 10,
+};

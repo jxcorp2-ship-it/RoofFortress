@@ -18,6 +18,8 @@ const rules = [
   { re: /\b(algae|moss) removal\b/i, why: "offers algae/moss removal" },
   { re: /\{\{/, why: "unfilled {{placeholder}}" },
   { re: /\bonly \d+ (spots|slots)\b|\btoday only\b|\bact now\b|\blimited time\b/i, why: "invented scarcity" },
+  // Pre-launch (no work until the license is issued): nothing reads as bookable now.
+  { re: /\bbook now\b/i, why: "\"Book now\" while pre-launch" },
   { re: /href="[^"]*\.html(["#?])/, why: "link to an old .html URL" },
   {
     // Not licensed yet: no licensed/bonded/insured claims. Blog posts discuss other companies;

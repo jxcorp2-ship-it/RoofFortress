@@ -5,7 +5,7 @@
  * Coming-soon offers: waitlist form only, guarantee shown as "When we launch:", no booking.
  */
 import Image from "next/image";
-import { guaranteeLine } from "@/content";
+import { cta, guaranteeLine } from "@/content";
 import { site } from "@/content/site";
 import type { Service } from "@/content/types";
 import { reviews } from "@/content/reviews";
@@ -60,7 +60,7 @@ export function OfferPage({ service: s }: { service: Service }) {
             )}
           </div>
           <div className="card p-6 text-ink">
-            <h2 className="text-xl font-extrabold">{soon ? "Join the waitlist" : "Get your free inspection"}</h2>
+            <h2 className="text-xl font-extrabold">{soon ? "Join the waitlist" : cta.offerCard}</h2>
             <p className="mt-1 mb-4 text-sm text-muted">{soon ? "We'll text you when dates open." : site.hoursDisplay}</p>
             {form}
           </div>
@@ -193,7 +193,7 @@ export function OfferPage({ service: s }: { service: Service }) {
       <section id="book" className="section bg-brand-tint">
         <div className="container-x max-w-3xl">
           <div className="card p-6 sm:p-8">
-            <h2 className="h2">{soon ? `Get on the ${s.shortName.toLowerCase()} waitlist` : "Get your free 25-point inspection"}</h2>
+            <h2 className="h2">{soon ? `Get on the ${s.shortName.toLowerCase()} waitlist` : cta.offerBook}</h2>
             <p className="mt-2 mb-6 text-muted">
               {soon ? "Not booking yet. We'll text you as soon as dates open." : `Prefer to call? ${site.phoneDisplay} · ${site.hoursDisplay}`}
             </p>
