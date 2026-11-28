@@ -52,7 +52,7 @@ describe("offer pages", () => {
     const h = html("metal-roof-screw-down");
     const t = text(h);
     expect(t).toContain("Join the waitlist");
-    expect(t).toContain("From $1.25");
+    expect(t).toContain("From $2.25");
     expect(t).not.toContain("Get my free inspection");
     expect(t).not.toMatch(/\bBook\b/);
     expect(t).toContain("When we launch");

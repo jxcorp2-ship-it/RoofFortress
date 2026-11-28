@@ -15,7 +15,7 @@ The owner wants Roof Fortress's three offers built the way Alex Hormozi builds "
 | Audience | Homeowners, asphalt shingles | Homes, shops, barns with exposed-fastener metal | Commercial buildings (year 2) |
 | Status | Live | Coming soon, waitlist (license) | Coming soon, waitlist (license, year 2) |
 | Guarantee (owner) | If our inspection says it qualifies and it doesn't pass the 12-month follow-up check, we re-treat it free. Plus the 6-year **transferable** warranty | Any screw we replaced leaks within 2 years: we come back and fix it free | Manufacturer warranty, shown only once certified. Until then: none promised |
-| Price | $2.15/sq ft, specials with end dates (existing) | **From $1.25/sq ft** (builder proposal, owner to confirm; `OFFER_VALUES`) | Free roof survey, then a quote |
+| Price | $2.15/sq ft, specials with end dates (existing) | **From $2.25/sq ft** (builder proposal, owner to confirm; `OFFER_VALUES`) | Free roof survey, then a quote |
 | Bonuses (builder proposal) | Photo report; 12-month follow-up check | Photo report of replaced screws; gutter and flashing check | Moisture/infrared check in the survey (only if the owner has the gear) |
 | Real urgency (builder proposal) | Applied on dry days above 40°F, so spring slots fill first | Fix before winter freeze-thaw | First on the list get the first survey dates |
 

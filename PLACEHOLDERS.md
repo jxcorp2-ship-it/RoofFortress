@@ -14,6 +14,6 @@
 | Industry figures in blog posts | `content/postBodies.ts` (replacement costs, UV %, snowfall) | carried over from the old site, unverified |
 | Legal pages | `content/legal.ts` | rewritten without the "licensed and insured" claim; owner to review |
 | Commercial coating system | `content/services.ts` → `roof-coating` | Fresh Roof is for shingles; commercial silicone system still to pick (see research doc) |
-| Screw-down price | `content/config.ts` → `OFFER_VALUES.screwDown` | "from $1.25/sq ft"; confirm after timing the first jobs |
+| Screw-down price | `content/config.ts` → `OFFER_VALUES.screwDown` | "from $2.25/sq ft"; confirm after timing the first jobs |
 | Offer-page bonuses and urgency | `offer` blocks in `content/services.ts` | Bonuses, guarantees and why-now wording need owner review |
 | Offer headlines (dream outcomes) | `offer.dreamOutcome` in `content/services.ts`, e.g. rejuvenation "Add 6+ years to your roof…" | Owner to confirm |

@@ -37,7 +37,7 @@ export const OFFER_VALUES: { rejuvenation: OfferPricing; screwDown: OfferPricing
   },
   screwDown: {
     unit: "sq ft",
-    regular: 1.25,
+    regular: 2.25,
     from: true,
     special: null,
     tiers: [],

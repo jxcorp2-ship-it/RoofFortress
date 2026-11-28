@@ -114,7 +114,7 @@ export const services: Service[] = [
     kind: "offer",
     metaTitle: "Metal Roof Screw-Down in Reno — Coming Soon | Roof Fortress",
     metaDescription:
-      "Metal roof screw-down for homes, shops and barns in Reno, Sparks and Carson City, from $1.25 per sq ft. Worn screws replaced. Join the waitlist.",
+      "Metal roof screw-down for homes, shops and barns in Reno, Sparks and Carson City, from $2.25 per sq ft. Worn screws replaced. Join the waitlist.",
     eyebrow: "Coming soon",
     headline: "Metal roof screw-down",
     intro:
@@ -137,7 +137,7 @@ export const services: Service[] = [
       },
       {
         q: "What does it cost?",
-        a: "From $1.25 per square foot. We measure the roof and give you a quote before any work starts.",
+        a: "From $2.25 per square foot. We measure the roof and give you a quote before any work starts.",
       },
       {
         q: "Which roofs is it for?",

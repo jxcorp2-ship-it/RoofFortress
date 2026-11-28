@@ -57,7 +57,7 @@ describe("currentPrice keys", () => {
     const now = new Date("2026-12-01T12:00:00-08:00");
     expect(currentPrice("rejuvenation", now).onSpecial).toBe(true);
     const p = currentPrice("screwDown", now);
-    expect(p.price).toBe(1.25);
+    expect(p.price).toBe(2.25);
     expect(p.onSpecial).toBe(false);
   });
 });
