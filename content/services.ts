@@ -181,7 +181,7 @@ export const services: Service[] = [
         title: "2-year screw guarantee",
         text: "If any screw we replaced leaks within 2 years, we come back and fix it free.",
       },
-      urgency: "Loose screws let water in during freeze-thaw. Get on the list before winter.",
+      urgency: "Loose screws let water in during freeze-thaw. Join the list so you're first when we launch.",
       heroField: {
         name: "roofSize",
         label: "Roof size",

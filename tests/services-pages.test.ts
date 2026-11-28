@@ -56,6 +56,7 @@ describe("offer pages", () => {
     expect(t).not.toContain("Get my free inspection");
     expect(t).not.toMatch(/\bBook\b/);
     expect(t).toContain("When we launch");
+    expect(t).not.toContain("before winter");
   });
 
   test("rejuvenation shows the guarantee and the transferable warranty", () => {
@@ -63,6 +64,12 @@ describe("offer pages", () => {
     expect(t).toContain("re-treat it free");
     expect(t).toContain("transferable");
     expect(t).toContain("Get my free inspection");
+  });
+
+  test("an unconfirmed photo is not presented as our job", () => {
+    const t = text(html("roof-rejuvenation"));
+    expect(t).not.toContain("one of our jobs");
+    expect(t).toContain("Example");
   });
 
   test("coating promises no warranty", () => {

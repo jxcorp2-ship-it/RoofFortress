@@ -3,7 +3,14 @@ export type FAQ = { q: string; a: string };
 export type ServiceStatus = "live" | "coming-soon";
 export type Audience = "residential" | "commercial" | "both";
 
-export type Img = { src: string; width: number; height: number; alt: string };
+export type Img = {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+  /** True only when the owner confirms the photo is a Roof Fortress job. */
+  ownJob?: boolean;
+};
 
 export type Service = {
   slug: string;

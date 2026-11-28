@@ -144,7 +144,7 @@ export function OfferPage({ service: s }: { service: Service }) {
       {(s.image || reviews.length > 0) && (
         <section id="photos" className="section bg-paper">
           <div className="container-x max-w-3xl">
-            <h2 className="h2">{s.image ? "Before and after" : "What customers say"}</h2>
+            <h2 className="h2">{s.image ? (s.image.ownJob ? "Before and after: one of our jobs" : "What rejuvenation does") : "What customers say"}</h2>
             {s.image && (
               <div className="mt-6">
                 <Image
@@ -155,6 +155,7 @@ export function OfferPage({ service: s }: { service: Service }) {
                   sizes="(min-width: 768px) 720px, 100vw"
                   className="h-auto w-full rounded-xl"
                 />
+                {!s.image.ownJob && <p className="mt-2 text-sm text-muted">Example GreenSoy™ result</p>}
               </div>
             )}
             {reviews.length > 0 && (
