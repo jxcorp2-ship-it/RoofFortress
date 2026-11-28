@@ -107,6 +107,8 @@
     - The minimum note when `minimumApplied`.
     - The comparison badge when it's not null.
     - A "Show breakdown" toggle (`aria-expanded`) listing "Base re-screw labor & fasteners", "Pitch / height access adjustment", "Equipment mobilization" (only if > 0), "Add-ons", and "Minimum job adjustment" (only if applied).
+    - **Risk reversal (owner-approved Hormozi add, 2026-11-28):** directly under the range, show the screw-down guarantee from `guaranteeLine(getService("metal-roof-screw-down"))` (content/index.ts). It already carries the "When we launch:" prefix while coming soon. Pass it as a prop from OfferPage so the client component doesn't import content/index.
+    - **Value checklist (owner-approved Hormozi add):** a short ✓ list in the card: "Old backed-out screws removed", "New #12 self-sealing EPDM-washer screws", "Standard roof inspection", "Photo report of replaced screws". These come from the base-rate definition and the existing bonus. Put them in `PRICING_CONFIG.included: string[]`.
     - The CTA button (label per Global Constraints and the spec, by `status`). It opens the inline form: name, phone, email (optional), zip.
     - Hidden fields: `form=estimate`, `interest=metal-roof-screw-down`, `source=/services/metal-roof-screw-down#quote`, the honeypot `rf_trap`, and every `estimate.*` key.
     - Success goes to `/thank-you?form=estimate`. On error, show the message plus a tap-to-call link. Double-submit guard and timer on mount, as in LeadForm.
@@ -115,6 +117,7 @@
   - Screw-down OfferPage markup (render with `renderToStaticMarkup`, next/navigation mocked as the existing tests do) contains `id="quote"`, between `included` and `guarantee`.
   - It contains "$4,280" and "$4,730" (the default range, rendered on the server with default state).
   - It contains "Save this estimate &amp; join the waitlist" and no "Lock In".
+  - It contains "When we launch" inside the quote section and "New #12 self-sealing EPDM-washer screws".
   - Rejuvenation markup has no `id="quote"`.
 - [ ] **Step 2:** `npm test -- services-pages`, expect FAIL.
 - [ ] **Step 3:** Implement.
