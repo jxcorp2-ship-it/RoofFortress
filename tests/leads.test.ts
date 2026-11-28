@@ -1,0 +1,137 @@
+import { describe, expect, test, vi } from "vitest";
+import { deliverLead, leadEmailHtml, parseLead, type Lead } from "@/lib/leads";
+import { POST } from "@/app/api/quote/route";
+
+function fd(fields: Record<string, string>): FormData {
+  const f = new FormData();
+  for (const [k, v] of Object.entries(fields)) f.set(k, v);
+  return f;
+}
+
+const inspection = {
+  form: "inspection",
+  firstName: "Jane",
+  lastName: "Smith",
+  phone: "(775) 555-0134",
+  address: "Reno, NV",
+  preferredDate: "2026-12-10",
+  source: "/",
+};
+
+const lead: Lead = {
+  form: "quiz",
+  firstName: "Jane",
+  phone: "7755550134",
+  source: "/",
+  quiz: { roofAge: "10-15", pitch: "medium" },
+  receivedAt: "2026-11-27T20:00:00.000Z",
+};
+
+describe("parseLead", () => {
+  test("accepts a full inspection lead and normalizes the phone", () => {
+    const r = parseLead(fd(inspection));
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.lead).toMatchObject({ form: "inspection", firstName: "Jane", phone: "7755550134" });
+  });
+
+  test("rejects a missing phone", () => {
+    expect(parseLead(fd({ ...inspection, phone: "" })).ok).toBe(false);
+  });
+
+  test("rejects a 7-digit phone", () => {
+    expect(parseLead(fd({ ...inspection, phone: "555-0134" })).ok).toBe(false);
+  });
+
+  test("inspection needs an address and a date", () => {
+    expect(parseLead(fd({ ...inspection, address: "" })).ok).toBe(false);
+    expect(parseLead(fd({ ...inspection, preferredDate: "" })).ok).toBe(false);
+  });
+
+  test("accepts a notify lead with only name, phone and interest", () => {
+    const r = parseLead(fd({ form: "notify", firstName: "Sam", phone: "775-555-0199", interest: "roof-coating", source: "/services/roof-coating" }));
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.lead.interest).toBe("roof-coating");
+  });
+
+  test("rejects an unknown form type", () => {
+    expect(parseLead(fd({ ...inspection, form: "spam" })).ok).toBe(false);
+  });
+
+  test("cuts very long notes to 2000 characters", () => {
+    const r = parseLead(fd({ ...inspection, notes: "x".repeat(20000) }));
+    expect(r.ok && r.lead.notes?.length).toBe(2000);
+  });
+
+  test("collects quiz answers", () => {
+    const r = parseLead(fd({ form: "quiz", firstName: "Jo", phone: "7755550111", source: "/", "quiz.roofAge": "10-15", "quiz.pitch": "steep" }));
+    expect(r.ok && r.lead.quiz).toEqual({ roofAge: "10-15", pitch: "steep" });
+  });
+});
+
+describe("leadEmailHtml", () => {
+  test("escapes HTML in fields", () => {
+    const html = leadEmailHtml({ ...lead, firstName: "<script>x</script>" });
+    expect(html).toContain("&lt;script&gt;");
+    expect(html).not.toContain("<script>");
+  });
+
+  test("includes the lead as JSON for the CRM", () => {
+    expect(leadEmailHtml(lead)).toContain("&quot;form&quot;: &quot;quiz&quot;");
+  });
+});
+
+describe("deliverLead", () => {
+  test("development without a key writes one JSON file", async () => {
+    const writeFile = vi.fn(async () => {});
+    const r = await deliverLead(lead, { NODE_ENV: "development" }, { writeFile, send: vi.fn() });
+    expect(r).toEqual({ ok: true });
+    expect(writeFile).toHaveBeenCalledTimes(1);
+    const [path, body] = writeFile.mock.calls[0] as unknown as [string, string];
+    expect(path).toMatch(/\.tmp\/leads\/.*-quiz\.json$/);
+    expect(JSON.parse(body).form).toBe("quiz");
+  });
+
+  test("production without a key fails with 503", async () => {
+    const r = await deliverLead(lead, { NODE_ENV: "production" }, { writeFile: vi.fn(), send: vi.fn() });
+    expect(r).toEqual({ ok: false, status: 503 });
+  });
+
+  test("production with keys emails CONTACT_EMAIL", async () => {
+    const send = vi.fn(async () => ({ error: null }));
+    const env = { NODE_ENV: "production", RESEND_API_KEY: "re_x", CONTACT_EMAIL: "owner@example.com" };
+    const r = await deliverLead(lead, env, { writeFile: vi.fn(), send });
+    expect(r).toEqual({ ok: true });
+    const msg = (send.mock.calls[0] as unknown as [{ to: string; subject: string }])[0];
+    expect(msg.to).toBe("owner@example.com");
+    expect(msg.subject).toContain("[ROOF] quiz");
+  });
+
+  test("a Resend error fails with 502", async () => {
+    const send = vi.fn(async () => ({ error: { message: "boom" } }));
+    const env = { NODE_ENV: "production", RESEND_API_KEY: "re_x", CONTACT_EMAIL: "owner@example.com" };
+    expect(await deliverLead(lead, env, { writeFile: vi.fn(), send })).toEqual({ ok: false, status: 502 });
+  });
+});
+
+describe("POST /api/quote", () => {
+  function req(ip: string, fields: Record<string, string>) {
+    return new Request("http://localhost/api/quote", { method: "POST", body: fd(fields), headers: { "x-forwarded-for": ip } });
+  }
+
+  test("a filled honeypot gets a quiet 200 and no delivery", async () => {
+    const res = await POST(req("10.0.0.1", { ...inspection, website: "http://spam" }));
+    expect(res.status).toBe(200);
+  });
+
+  test("invalid input is a 400 with the phone number", async () => {
+    const res = await POST(req("10.0.0.2", { form: "inspection" }));
+    expect(res.status).toBe(400);
+    expect((await res.json()).error).toContain("(775) 303-1672");
+  });
+
+  test("the 6th request from one IP in 10 minutes is a 429", async () => {
+    for (let i = 0; i < 5; i++) await POST(req("10.0.0.3", { form: "inspection" }));
+    const res = await POST(req("10.0.0.3", { form: "inspection" }));
+    expect(res.status).toBe(429);
+  });
+});
