@@ -1,0 +1,82 @@
+/**
+ * Build-time content checks. Pure: returns a list of problems.
+ * content/index.ts runs it on import and throws, so `npm run build` fails loudly.
+ */
+import type { FAQ, Service } from "./types";
+import type { Site } from "./site";
+import type { RejuvenationPricing } from "./config";
+
+export type ContentInput = {
+  services: Service[];
+  faqs: FAQ[];
+  site: Site;
+  licensed: { active: boolean; licenseNumber: string | null };
+  offerValues: { rejuvenation: RejuvenationPricing };
+};
+
+const ALWAYS_BANNED: [RegExp, string][] = [
+  [/\{\{/, "unfilled {{placeholder}}"],
+  [/\bsaturday\b/i, "Saturday (Mon–Fri only)"],
+  [/mon\s*[–-]\s*sat/i, "Mon–Sat (Mon–Fri only)"],
+  [/\bleak repair\b/i, "leak repair (not offered)"],
+  [/\balgae\b/i, "algae (not offered)"],
+  [/\bmoss removal\b/i, "moss removal (not offered)"],
+  [/\b(elevate|seamless|unlock)\w*/i, "AI-fluff word"],
+];
+const LICENSE_WORDS = /\b(licensed|bonded|insured)\b/i;
+const WARRANTY_WORDS = /6-year warranty/i;
+const REJUVENATION = "roof-rejuvenation";
+
+/** Every string inside a value, with a dotted path for error messages. */
+function strings(value: unknown, path: string): [string, string][] {
+  if (typeof value === "string") return [[path, value]];
+  if (Array.isArray(value)) return value.flatMap((v, i) => strings(v, `${path}[${i}]`));
+  if (value && typeof value === "object") return Object.entries(value).flatMap(([k, v]) => strings(v, `${path}.${k}`));
+  return [];
+}
+
+function isDate(s: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
+}
+
+export function validateContent(input: ContentInput): string[] {
+  const errors: string[] = [];
+  const { services, faqs, site, licensed, offerValues } = input;
+
+  const all: [string, string][] = [
+    ...services.flatMap((s) => strings(s, `services.${s.slug}`)),
+    ...strings(faqs, "faqs"),
+    ...strings(site, "site"),
+  ];
+  for (const [path, text] of all) {
+    for (const [re, why] of ALWAYS_BANNED) if (re.test(text)) errors.push(`${path}: ${why}`);
+    if (!licensed.active && LICENSE_WORDS.test(text)) errors.push(`${path}: says licensed/bonded/insured while LICENSED.active is false`);
+  }
+
+  const seen = new Set<string>();
+  for (const s of services) {
+    if (seen.has(s.slug)) errors.push(`services: duplicate slug "${s.slug}"`);
+    seen.add(s.slug);
+
+    const len = s.metaDescription.length;
+    if (len < 120 || len > 160) errors.push(`services.${s.slug}.metaDescription: ${len} chars (needs 120–160)`);
+    if (s.metaTitle.length > 70) errors.push(`services.${s.slug}.metaTitle: ${s.metaTitle.length} chars (max 70)`);
+    if (!isDate(s.updated)) errors.push(`services.${s.slug}.updated: not YYYY-MM-DD`);
+
+    if (s.slug !== REJUVENATION) {
+      if (s.warranty) errors.push(`services.${s.slug}.warranty: the 6-Year Warranty is for rejuvenation only`);
+      for (const [path, text] of strings(s, `services.${s.slug}`)) {
+        if (WARRANTY_WORDS.test(text)) errors.push(`${path}: mentions the 6-Year Warranty outside rejuvenation`);
+      }
+    }
+    if (s.status === "coming-soon" && s.pricing) errors.push(`services.${s.slug}: coming-soon services can't show pricing`);
+  }
+
+  const special = offerValues.rejuvenation.special;
+  if (special) {
+    if (!isDate(special.endsOn)) errors.push("OFFER_VALUES.rejuvenation.special.endsOn: needs a real YYYY-MM-DD end date");
+    if (special.price >= offerValues.rejuvenation.regular) errors.push("OFFER_VALUES.rejuvenation.special.price: must be below the regular price");
+  }
+
+  return errors;
+}

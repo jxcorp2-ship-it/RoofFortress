@@ -1,0 +1,30 @@
+/**
+ * Settings only the owner can confirm. Look for TODO(owner).
+ */
+
+/** Contractor license. While inactive, business copy can't say licensed/bonded/insured. */
+export const LICENSED: { active: boolean; licenseNumber: string | null } = {
+  active: false,
+  licenseNumber: null,
+};
+
+export type Special = { price: number; label: string; endsOn: string /* YYYY-MM-DD, inclusive, Pacific time */ };
+
+export type RejuvenationPricing = {
+  unit: "sq ft";
+  regular: number;
+  special: Special | null;
+  /** Sliding scale for the future quoting tool. Empty = not shown. */
+  tiers: { minSqFt: number; price: number }[];
+};
+
+export const OFFER_VALUES: { rejuvenation: RejuvenationPricing } = {
+  rejuvenation: {
+    unit: "sq ft",
+    regular: 2.15,
+    // A struck-through regular price is only honest if jobs really sell at $2.15.
+    // Every special needs a real end date, with gaps between specials.
+    special: { price: 1.75, label: "Winter special", endsOn: "2027-02-28" }, // TODO(owner): real label + end date
+    tiers: [],
+  },
+};

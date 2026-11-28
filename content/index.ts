@@ -1,0 +1,28 @@
+/** Lookups over the content files, plus build-time validation (a bad entry fails `npm run build`). */
+import { services } from "./services";
+import { faqs } from "./faqs";
+import { site } from "./site";
+import { LICENSED, OFFER_VALUES } from "./config";
+import { validateContent } from "./validate";
+import type { Service } from "./types";
+
+export { services, faqs, site };
+export * from "./types";
+
+const errors = validateContent({ services, faqs, site, licensed: LICENSED, offerValues: OFFER_VALUES });
+if (errors.length) throw new Error("Content validation failed:\n  - " + errors.join("\n  - "));
+
+export function getService(slug: string): Service | undefined {
+  return services.find((s) => s.slug === slug);
+}
+
+export function liveServices(): Service[] {
+  return services.filter((s) => s.status === "live");
+}
+
+const OFFER_ORDER = ["roof-rejuvenation", "metal-roof-screw-down", "roof-coating"];
+
+/** The three headline offers, in order. */
+export function offerServices(): Service[] {
+  return OFFER_ORDER.map((slug) => getService(slug)).filter((s): s is Service => Boolean(s));
+}
