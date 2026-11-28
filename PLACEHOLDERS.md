@@ -17,3 +17,7 @@
 | Screw-down price | `content/config.ts` → `OFFER_VALUES.screwDown` | "from $2.25/sq ft"; confirm after timing the first jobs |
 | Offer-page bonuses and urgency | `offer` blocks in `content/services.ts` | Bonuses, guarantees and why-now wording need owner review |
 | Offer headlines (dream outcomes) | `offer.dreamOutcome` in `content/services.ts`, e.g. rejuvenation "Add 6+ years to your roof…" | Owner to confirm |
+| Screw-down comparison badge | `PRICING_CONFIG.comparisonBadge` in `content/screwDownPricing.ts` | "Up to 75% less than full metal roof replacement ($18,000–$40,000+ in Reno)": owner to verify the claim, or set to `null` |
+| Screw-down quote rates | `PRICING_CONFIG` in `content/screwDownPricing.ts` | $2.25/sq ft base, $950 minimum, multipliers and add-ons are starting values; confirm after the first timed jobs |
+| Quote tool copy (owner review) | `components/ScrewDownQuote.tsx`, `components/OfferPage.tsx` | "Estimate only. The final price is confirmed after we see the roof." and the section intro "Move the controls to match your roof. The range updates as you go." |
+| Rejuvenation winter special | `OFFER_VALUES.rejuvenation.special` in `content/config.ts` | $1.75, ends 2027-02-28, which is before work can start in March 2027. Owner to decide: move the dates, reword as a reservation deal, or remove it |
