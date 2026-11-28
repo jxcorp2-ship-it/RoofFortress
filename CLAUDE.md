@@ -68,6 +68,42 @@ credentials.json, token.json  # Google OAuth (gitignored)
 
 ##Let me know before updating the github & vercel update, so changes are made in local host and does not interupt live website.
 
+## Site Speed Rules (rooffortress.com)
+
+The site is plain static HTML (one file per page, CSS and JS inline), hosted on Vercel. **Target: Lighthouse 95+ on mobile.** Every change has to keep pages fast. Check these rules before adding images, scripts, fonts or sections.
+
+**Images**
+- Never ship an image much bigger than it's shown. Resize to at most 2× the displayed size (for example, a 42px logo needs a ~96px file), and keep content photos ≤1600px wide.
+- Use WebP (or AVIF) for photos and logos, around quality 70–80, with a PNG/JPEG fallback in `<picture>` only if it's really needed. Strip EXIF/GPS metadata. The file extension must match the real format (no PNG saved as `.jpg`).
+- Every `<img>` has `width` and `height` set to its real aspect ratio, so the layout doesn't shift while it loads.
+- Images above the fold (the header logo and the hero image): **no** `loading="lazy"`. Give the main hero image `fetchpriority="high"`. Everything below the fold gets `loading="lazy" decoding="async"`.
+- To replace an image in a way that reaches cached visitors, give it a new file name.
+
+**Fonts**
+- Google Fonts: only Manrope and Inter, and only the weights the CSS actually uses. Keep `display=swap` and the two `preconnect` links. If weights get added, check that each one is used.
+- Better option once it's worth it: self-host the WOFF2 files in `Brand_assets/fonts/` and `<link rel="preload">` the one heading weight above the fold.
+
+**Scripts and third parties**
+- Load third-party scripts only on the page that needs them. Google Maps Places is only on `roof-health-report.html`, so keep it there and load it `async`. Never add it site-wide.
+- No new tracking or chat widgets, sliders or libraries without asking first. If one gets added, load it `defer` or after user interaction.
+- Inline `<script>` blocks go at the end of `<body>` (JSON-LD can stay in `<head>`).
+
+**CSS and HTML**
+- Animate only `transform` and `opacity`. Never animate `width`, `height`, `top`/`left` or `box-shadow` on scroll (they repaint and shift the layout).
+- Don't add sections that duplicate content already on the page. Watch `index.html` (~120 KB) in particular, because it is the biggest page.
+
+**Caching (Vercel)**
+- If a `vercel.json` is added, cache `Brand_assets/` for a long time (for example `Cache-Control: public, max-age=604800, stale-while-revalidate=2592000`). HTML stays at Vercel's default so updates show up right away.
+
+**Before you call a speed change done**
+- Run it on localhost and check DevTools → Network (total KB and request count, cache disabled) and Lighthouse mobile, before and after. Write the before/after numbers in the commit message.
+
+**Known issues (found 2026-11-27, not fixed yet)**
+- `Brand_assets/logo.png` is 1000×1000 and 957 KB, yet it's displayed at 24–44px on every page. It needs a ~96px WebP (a few KB).
+- `Brand_assets/before-after.jpg` is really a 940×940 PNG at 1.7 MB, while the tag says 800×600. It needs converting to WebP/JPEG at the right size, with `width`/`height` set to the real ratio.
+- The second `nav-logo-img` in `index.html` (around line 1954) has `loading="lazy"`. Check that it's below the fold. If it's in the header, remove the attribute.
+- Google Fonts loads Manrope 400–800 and Inter 400–600. Remove any weights the CSS doesn't use.
+
 ## Bottom Line
 
 You sit between what I want (workflows) and what actually gets done (tools). Your job is to read instructions, make smart decisions, call the right tools, recover from errors, and keep improving the system as you go.
