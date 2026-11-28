@@ -1,6 +1,6 @@
 # Roof Fortress — Next.js rebuild (design)
 
-Date: 2026-11-27. Status: draft, owner answers folded in 2026-11-27; waiting for approval.
+Date: 2026-11-27. Status: **approved by owner 2026-11-27.**
 
 ## Why
 
@@ -39,9 +39,12 @@ Today's site is 14 hand-written HTML files. The header, nav, footer, form and st
 - On the owner's Mac, Node is at `~/.local/node/bin` (prefix `PATH`), same as Kiwi.
 - Phone `+1 775-303-1672`, email `hello@rooffortress.com`.
 - **Nevada first (owner, 2026-11-27).** The license being applied for is Nevada's. The business works out of Verdi, NV. It's a **service-area business**: no street address shown on the site, in schema, or on the Google Business Profile. Schema uses `addressLocality: "Verdi", addressRegion: "NV"` plus `areaServed`, and replaces today's South Lake Tahoe, CA address. Service area (builder's call, Nevada only): Reno, Sparks, Verdi, Carson City, Incline Village, Nevada-side Lake Tahoe. California towns (Truckee, South Lake Tahoe, Kings Beach, Tahoe City) come off the service area and schema. The Tahoe/Truckee blog post stays as an article.
-- Hours stay Mo–Sa 07:00–18:00 unless the owner says otherwise.
+- **Hours: Monday–Friday only (owner, 2026-11-27, no Saturday work).** Schema `openingHours: "Mo-Fr 07:00-18:00"`. Remove any "Saturday" or "Mon–Sat" from the copy.
 - **Warranty (owner, 2026-11-27): the 6-Year Warranty is for rejuvenation only.** Remove it from every other service page ("6-Year Warranty Backed", "Every job fully guaranteed" on inspection, leak repair, algae and maintenance). Trust claims that stay: Certified Fresh Roof Dealer, GreenSoy™, 6-Year Warranty on rejuvenation.
-- **Unverified numbers come out** (builder's call, since the owner didn't confirm them): "up to 80% less than replacement", "pays for itself within the first two years", "slows re-infestation by 2–3 years", "most jobs done in a single day", and the `priceRange` "$1,500–$4,500" in JSON-LD. Any of them can come back if the owner confirms it. Rewrite the sentence around the gap instead of leaving a hole.
+- **Numbers the owner confirmed (2026-11-27), which stay:** rejuvenation costs "up to 80% less than a new roof", "pays for itself", and is "installed in 1 day". (Today "pays for itself" appears on the maintenance-plan page. Keep it there and use it for rejuvenation too.) "Slows re-infestation by 2–3 years" goes away with the algae service.
+- **Rejuvenation pricing (owner, 2026-11-27):** regular price **$2.15 per sq ft**, special **$1.75 per sq ft**. Prices live in `OFFER_VALUES` in `content/config.ts` (one place to change them), are shown on the rejuvenation page and home offer card, and go in the JSON-LD as an `Offer` with `priceSpecification` per sq ft. They replace the old `priceRange` "$1,500–$4,500".
+  - **Honest-special rule:** a struck-through "regular" price is only allowed if jobs really are sold at $2.15. A "was $2.15" that nobody ever pays is a fake discount (FTC guides on former-price comparisons; Nevada deceptive trade practices law). So the special has a real end date or condition (`SPECIAL = { price, label, endsOn }`). When `endsOn` passes, the page shows the regular price automatically. The build fails if a special has no end date.
+  - The **sliding-scale price** (for example, a lower rate per sq ft for bigger roofs) comes with the future quoting tool, not this rebuild. The pricing config should allow tiers later without changing pages.
 
 ## Approaches considered
 
@@ -63,7 +66,7 @@ Today's site is 14 hand-written HTML files. The header, nav, footer, form and st
 | `/service-algae-removal.html` | **removed** → 308 to `/services/roof-rejuvenation` | Owner (2026-11-27): dropped. |
 | `/service-maintenance.html` | `/services/roof-maintenance-plans` | Builder's call: kept as a supporting service. The owner didn't mention it, so confirm it at review. |
 | — | `/services/metal-roof-screw-down` | **New, coming soon** |
-| — | `/services/roof-coating` | **New, coming soon.** Homes first. Commercial roofs are targeted in year 2, after licensing. Coating product name: `PLACEHOLDER` until the owner names it. |
+| — | `/services/roof-coating` | **New, coming soon.** Homes first. Commercial roofs are targeted in year 2, after licensing. Coating product: **to be researched** (owner: "the best commercial sealer for Reno": high-desert UV, freeze-thaw, snow load, metal and low-slope roofs). The plan includes a research task that compares the top systems (for example silicone, acrylic and SEBS) on warranty, Reno climate fit, and local availability or certified-applicator programs, then recommends one for the owner to choose. Until then the page says "premium elastomeric coating" with no brand. |
 
 **Service lineup (owner, 2026-11-27).** Three headline offers: **Roof Rejuvenation** (live, the only one with the 6-Year Warranty), **Metal Roof Screw-Down** and **Roof Coating** (both coming soon, two separate offers). The **Free 25-Point Roof Inspection** stays as the main way people get in touch ("inspection is key for getting jobs"), and it gets top billing in calls to action. Maintenance plans are a supporting service. The home page, nav and services grid lead with the three offers plus inspection.
 
