@@ -131,7 +131,7 @@
 - [ ] **Step 1:** Update the docs. Run `npm test && npm run build && npm run check:output`, all clean. Commit `docs: screw-down quote tool`.
 - [ ] **Step 2:** `git push`, wait for the Vercel status on HEAD to succeed (`gh api repos/jxcorp2-ship-it/RoofFortress/commits/<sha>/statuses`), and report. Do not merge.
 
-### Task 5: Pre-launch mode (owner, 2026-11-28: jobs start March 2027; capacity 10 roofs/week)
+### Task 5: Pre-launch mode (owner, 2026-11-28: jobs start March 2027; capacity 10 roofs/week; the license is needed for ALL work, rejuvenation included)
 
 **Files:**
 - Modify: `content/config.ts` (add `LAUNCH`), `content/validate.ts`, `content/services.ts` (urgency lines), `components/OfferPage.tsx`, `components/LeadForm.tsx`, `components/RoofAgeQuiz.tsx`, `components/OfferCards.tsx`, `app/page.tsx` (hero), `app/thank-you/page.tsx`, `components/ScrewDownQuote.tsx` (CTA label), `CLAUDE.md`
@@ -146,6 +146,7 @@
   - The screw-down quote CTA stays "Save this estimate & join the waitlist".
   - The thank-you copy for quick/inspection says "We'll call you to set a date in March."
   - The home hero CTA reads "Reserve a free inspection".
+- Validation: `LAUNCH.preLaunch` must stay true while `LICENSED.active` is false (the build fails otherwise).
 - Validation: while `preLaunch`, any string in services/faqs/home copy matching `/\b(book now|this week|today|same[- ]day|tomorrow)\b/i` fails the build. check-rules flags "Book now" on built pages (the header's "Book Free Inspection" becomes "Reserve Free Inspection" while preLaunch).
 - [ ] **Step 1: Failing tests:**
   - `launchLine()` includes "March 2027" and "10 roofs a week".
