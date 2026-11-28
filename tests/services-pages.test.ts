@@ -79,6 +79,31 @@ describe("offer pages", () => {
     expect(text(h)).not.toContain("When we launch");
   });
 
+  test("screw-down has the quote tool between included and guarantee", () => {
+    const h = html("metal-roof-screw-down");
+    const order = ["hero", "proof", "problems", "included", "quote", "guarantee", "why-now", "faq", "book"];
+    const at = order.map((id) => h.indexOf(`id="${id}"`));
+    expect(at.every((i) => i >= 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+  });
+
+  test("the quote tool renders the default range and a waitlist CTA", () => {
+    const h = html("metal-roof-screw-down");
+    const start = h.indexOf(`id="quote"`);
+    const quote = h.slice(start, h.indexOf(`id="guarantee"`));
+    expect(quote).toContain("$4,280");
+    expect(quote).toContain("$4,730");
+    expect(quote).toContain("Save this estimate &amp; join the waitlist");
+    expect(h).not.toContain("Lock In");
+    expect(quote).toContain("When we launch");
+    expect(quote).toContain("New #12 self-sealing EPDM-washer screws");
+    expect(quote).toContain('aria-live="polite"');
+  });
+
+  test("rejuvenation has no quote tool", () => {
+    expect(html("roof-rejuvenation")).not.toContain(`id="quote"`);
+  });
+
   test("sections appear in the spec order", () => {
     const h = html("roof-rejuvenation");
     const order = ["hero", "proof", "problems", "included", "guarantee", "why-now", "photos", "faq", "book"];
