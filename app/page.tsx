@@ -167,7 +167,7 @@ export default function Home() {
           <SectionHead eyebrow={blog.eyebrow} title={blog.title} intro={blog.intro} />
           <ul className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
             {posts.map((p) => (
-              <li key={p.slug} className="card flex flex-col p-6">
+              <li key={p.slug} data-check="post-teaser" className="card flex flex-col p-6">
                 <p className="text-xs font-semibold tracking-wide text-earth uppercase">{p.tag}</p>
                 <h3 className="mt-2 text-lg font-bold">
                   <Link href={`/blog/${p.slug}`} className="text-navy no-underline hover:text-brand-dark">

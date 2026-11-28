@@ -1,6 +1,6 @@
 """One-time port: legacy/blog-*.html -> .tmp/posts/<slug>.json (body blocks + FAQs).
 
-Run: python3 -I scripts/port-posts.py
+Run: python3 -I scripts/port-posts.py  (legacy/ was removed after the port; restore it with `git checkout 2c647d3 -- legacy` to re-run)
 The JSON is reviewed and edited by hand into content/postBodies.ts.
 Inline HTML is reduced to <a>, <strong>, <em>.
 """

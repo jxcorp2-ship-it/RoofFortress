@@ -23,7 +23,7 @@ export default function BlogIndex() {
       <section className="section pt-8">
         <ul className="container-x grid gap-5 md:grid-cols-2">
           {posts.map((p) => (
-            <li key={p.slug} className="card flex flex-col p-6">
+            <li key={p.slug} data-check="post-teaser" className="card flex flex-col p-6">
               <p className="text-xs font-semibold tracking-wide text-earth uppercase">{p.tag}</p>
               <h2 className="mt-2 text-xl font-extrabold">
                 <Link href={`/blog/${p.slug}`} className="text-navy no-underline hover:text-brand-dark">
