@@ -8,7 +8,7 @@
 import { site } from "@/content/site";
 import { leadSmsBody, sendSmsAlert } from "./sms";
 
-export const LEAD_FORMS = ["inspection", "notify", "quiz"] as const;
+export const LEAD_FORMS = ["inspection", "notify", "quiz", "quick"] as const;
 export type LeadForm = (typeof LEAD_FORMS)[number];
 
 export type Lead = {
@@ -25,6 +25,9 @@ export type Lead = {
   notes?: string;
   /** Service slug for "notify" leads. */
   interest?: string;
+  /** Hero-form qualifier on offer pages. */
+  roofSize?: string;
+  buildingType?: string;
   quiz?: Record<string, string>;
   /** Filled faster than a person usually can (often just autofill). Delivered, but flagged. */
   suspect?: boolean;
@@ -36,7 +39,7 @@ export type Lead = {
 const NOTES_MAX = 2000;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const FIELD_MAX = 200;
-const OPTIONAL = ["lastName", "email", "address", "roofType", "roofAge", "preferredDate", "preferredTime", "interest"] as const;
+const OPTIONAL = ["lastName", "email", "address", "roofType", "roofAge", "preferredDate", "preferredTime", "interest", "roofSize", "buildingType"] as const;
 
 function str(v: FormDataEntryValue | null, max = FIELD_MAX): string {
   return typeof v === "string" ? v.trim().slice(0, max) : "";
@@ -97,6 +100,8 @@ export function leadEmailHtml(lead: Lead): string {
     ["Email", lead.email],
     ["Address", lead.address],
     ["Interested in", lead.interest],
+    ["Roof size", lead.roofSize],
+    ["Building type", lead.buildingType],
     ["Roof type", lead.roofType],
     ["Roof age", lead.roofAge],
     ["Preferred date", lead.preferredDate],

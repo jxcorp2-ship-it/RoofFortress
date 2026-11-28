@@ -53,6 +53,17 @@ describe("parseLead", () => {
     if (r.ok) expect(r.lead.interest).toBe("roof-coating");
   });
 
+  test("accepts a quick lead with only name, phone and roof size, and keeps roofSize", () => {
+    const r = parseLead(fd({ form: "quick", firstName: "Sam", phone: "775-555-0199", interest: "roof-rejuvenation", roofSize: "1,500–2,500 sq ft", source: "/offers/x" }));
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.lead).toMatchObject({ form: "quick", roofSize: "1,500–2,500 sq ft", interest: "roof-rejuvenation" });
+  });
+
+  test("keeps buildingType on a notify lead", () => {
+    const r = parseLead(fd({ form: "notify", firstName: "Sam", phone: "775-555-0199", interest: "roof-coating", buildingType: "Warehouse", source: "/" }));
+    expect(r.ok && r.lead.buildingType).toBe("Warehouse");
+  });
+
   test("rejects an unknown form type", () => {
     expect(parseLead(fd({ ...inspection, form: "spam" })).ok).toBe(false);
   });

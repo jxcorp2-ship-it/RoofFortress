@@ -2,14 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import type { OfferBlock } from "@/content/types";
 import { submitLead } from "./submitLead";
 
 type Props = {
-  variant: "inspection" | "notify";
+  variant: "inspection" | "notify" | "quick";
   /** Service slug, for notify forms. */
   interest?: string;
   /** Page path, so the lead says where it came from. */
   source: string;
+  /** Qualifier select: shown on quick forms, and on notify forms when given. */
+  heroField?: OfferBlock["heroField"];
 };
 
 const ROOF_TYPES = ["Asphalt Shingles", "3-Tab Shingles", "Architectural Shingles", "Metal", "Low-slope / Flat", "Other / Not Sure"];
@@ -21,7 +24,7 @@ function today(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-export function LeadForm({ variant, interest, source }: Props) {
+export function LeadForm({ variant, interest, source, heroField }: Props) {
   const router = useRouter();
   const startedAt = useRef(0);
   const sending = useRef(false);
@@ -53,6 +56,8 @@ export function LeadForm({ variant, interest, source }: Props) {
   }
 
   const notify = variant === "notify";
+  const quick = variant === "quick";
+  const full = variant === "inspection";
   return (
     <form onSubmit={onSubmit} className="grid gap-4" noValidate={false}>
       <input type="hidden" name="form" value={variant} />
@@ -69,7 +74,7 @@ export function LeadForm({ variant, interest, source }: Props) {
           <span className="field-label">First name *</span>
           <input className="field" name="firstName" required autoComplete="given-name" />
         </label>
-        {!notify && (
+        {full && (
           <label>
             <span className="field-label">Last name *</span>
             <input className="field" name="lastName" required autoComplete="family-name" />
@@ -79,13 +84,27 @@ export function LeadForm({ variant, interest, source }: Props) {
           <span className="field-label">Phone *</span>
           <input className="field" name="phone" type="tel" required autoComplete="tel" inputMode="tel" placeholder="(775) 000-0000" />
         </label>
-        <label>
-          <span className="field-label">Email</span>
-          <input className="field" name="email" type="email" autoComplete="email" />
-        </label>
+        {!quick && (
+          <label>
+            <span className="field-label">Email</span>
+            <input className="field" name="email" type="email" autoComplete="email" />
+          </label>
+        )}
       </div>
 
-      {!notify && (
+      {heroField && !full && (
+        <label>
+          <span className="field-label">{heroField.label}</span>
+          <select className="field" name={heroField.name} defaultValue="">
+            <option value="">Select…</option>
+            {heroField.options.map((o) => (
+              <option key={o}>{o}</option>
+            ))}
+          </select>
+        </label>
+      )}
+
+      {full && (
         <>
           <label>
             <span className="field-label">Property address *</span>
@@ -131,7 +150,7 @@ export function LeadForm({ variant, interest, source }: Props) {
       )}
 
       <button type="submit" className="btn btn-primary w-full sm:w-auto" disabled={busy} aria-busy={busy}>
-        {busy ? "Sending…" : notify ? "Notify me when it launches" : "Schedule my free inspection"}
+        {busy ? "Sending…" : notify ? "Join the waitlist" : "Get my free inspection"}
       </button>
       {error && (
         <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-800">
