@@ -39,3 +39,9 @@ export function formatEndDate(ymd: string): string {
     timeZone: "UTC",
   });
 }
+
+/** True when the price a page was built with no longer matches today's (e.g. a special ended since the build). */
+export function isStale(rendered: PriceNow, pricing: RejuvenationPricing, now: Date): boolean {
+  const fresh = priceFor(pricing, now);
+  return fresh.price !== rendered.price || fresh.onSpecial !== rendered.onSpecial;
+}

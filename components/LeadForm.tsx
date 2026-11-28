@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { submitLead } from "./submitLead";
 
@@ -28,9 +28,10 @@ export function LeadForm({ variant, interest, source }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  function onFirstInput() {
-    if (!startedAt.current) startedAt.current = Date.now();
-  }
+  // Fill-time check: the clock starts when the form mounts (autofill fires input events instantly).
+  useEffect(() => {
+    startedAt.current = Date.now();
+  }, []);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -53,13 +54,13 @@ export function LeadForm({ variant, interest, source }: Props) {
 
   const notify = variant === "notify";
   return (
-    <form onSubmit={onSubmit} onInput={onFirstInput} className="grid gap-4" noValidate={false}>
+    <form onSubmit={onSubmit} className="grid gap-4" noValidate={false}>
       <input type="hidden" name="form" value={variant} />
       <input type="hidden" name="source" value={source} />
       {interest && <input type="hidden" name="interest" value={interest} />}
       <div className="hidden" aria-hidden="true">
         <label>
-          Website <input name="website" tabIndex={-1} autoComplete="off" />
+          Leave blank <input name="rf_trap" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
 

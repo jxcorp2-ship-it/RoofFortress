@@ -37,3 +37,17 @@ describe("currentPrice", () => {
     expect(currentPrice(new Date("2030-01-01T12:00:00-08:00")).price).toBe(2.15);
   });
 });
+
+describe("isStale (client guard for pages built before a special ended)", () => {
+  test("a page built during the special is stale after endsOn", async () => {
+    const { isStale } = await import("@/lib/pricing");
+    const built = priceFor(pricing, new Date("2027-02-28T23:00:00-08:00"));
+    expect(isStale(built, pricing, new Date("2027-03-03T10:00:00-08:00"))).toBe(true);
+  });
+
+  test("a page built during the special is fresh while it runs", async () => {
+    const { isStale } = await import("@/lib/pricing");
+    const built = priceFor(pricing, new Date("2027-02-01T12:00:00-08:00"));
+    expect(isStale(built, pricing, new Date("2027-02-28T22:00:00-08:00"))).toBe(false);
+  });
+});

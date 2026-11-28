@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import { deliverLead, leadEmailHtml, parseLead, type Lead } from "@/lib/leads";
+import { deliverLead, leadEmailHtml, leadSubject, parseLead, type Lead } from "@/lib/leads";
 import { POST } from "@/app/api/quote/route";
 
 function fd(fields: Record<string, string>): FormData {
@@ -68,6 +68,29 @@ describe("parseLead", () => {
   });
 });
 
+describe("email handling", () => {
+  test("a malformed email doesn't sink the lead; it's kept in the notes", () => {
+    const r = parseLead(fd({ ...inspection, email: "bob@", notes: "Gate code 12" }));
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.lead.email).toBeUndefined();
+      expect(r.lead.notes).toContain("Email as typed: bob@");
+      expect(r.lead.notes).toContain("Gate code 12");
+    }
+  });
+
+  test("a valid email is kept", () => {
+    const r = parseLead(fd({ ...inspection, email: "jane@example.com" }));
+    expect(r.ok && r.lead.email).toBe("jane@example.com");
+  });
+});
+
+describe("suspect leads", () => {
+  test("a suspect lead is flagged in the subject", () => {
+    expect(leadSubject({ ...lead, suspect: true })).toMatch(/^\[SUSPECT\] \[ROOF\]/);
+  });
+});
+
 describe("leadEmailHtml", () => {
   test("escapes HTML in fields", () => {
     const html = leadEmailHtml({ ...lead, firstName: "<script>x</script>" });
@@ -119,8 +142,14 @@ describe("POST /api/quote", () => {
   }
 
   test("a filled honeypot gets a quiet 200 and no delivery", async () => {
-    const res = await POST(req("10.0.0.1", { ...inspection, website: "http://spam" }));
+    const res = await POST(req("10.0.0.1", { ...inspection, rf_trap: "http://spam" }));
     expect(res.status).toBe(200);
+  });
+
+  test("a fast (autofilled) real submission is delivered, not silently dropped", async () => {
+    // No Resend key in tests, so delivery is attempted and fails with 503 instead of a quiet 200.
+    const res = await POST(req("10.0.0.4", { ...inspection, elapsed: "900" }));
+    expect(res.status).toBe(503);
   });
 
   test("invalid input is a 400 with the phone number", async () => {

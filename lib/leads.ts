@@ -26,12 +26,15 @@ export type Lead = {
   /** Service slug for "notify" leads. */
   interest?: string;
   quiz?: Record<string, string>;
+  /** Filled faster than a person usually can (often just autofill). Delivered, but flagged. */
+  suspect?: boolean;
   /** Page path the lead came from. */
   source: string;
   receivedAt: string;
 };
 
 const NOTES_MAX = 2000;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const FIELD_MAX = 200;
 const OPTIONAL = ["lastName", "email", "address", "roofType", "roofAge", "preferredDate", "preferredTime", "interest"] as const;
 
@@ -56,8 +59,13 @@ export function parseLead(form: FormData, now: Date = new Date()): ParseResult {
     const v = str(form.get(key));
     if (v) lead[key] = v;
   }
+  // A typo'd email must not sink the lead (Resend rejects a bad replyTo): keep it in the notes instead.
+  if (lead.email && !EMAIL.test(lead.email)) {
+    lead.notes = `Email as typed: ${lead.email}`;
+    delete lead.email;
+  }
   const notes = str(form.get("notes"), NOTES_MAX);
-  if (notes) lead.notes = notes;
+  if (notes) lead.notes = (lead.notes ? `${notes}\n${lead.notes}` : notes).slice(0, NOTES_MAX);
 
   const quiz: Record<string, string> = {};
   for (const [k, v] of form.entries()) if (k.startsWith("quiz.")) quiz[k.slice(5)] = str(v);
@@ -78,7 +86,7 @@ function formatPhone(p: string): string {
 }
 
 export function leadSubject(lead: Lead): string {
-  return `[ROOF] ${lead.form} — ${lead.firstName} — ${lead.interest || lead.roofType || "website"}`;
+  return `${lead.suspect ? "[SUSPECT] " : ""}[ROOF] ${lead.form} — ${lead.firstName} — ${lead.interest || lead.roofType || "website"}`;
 }
 
 export function leadEmailHtml(lead: Lead): string {

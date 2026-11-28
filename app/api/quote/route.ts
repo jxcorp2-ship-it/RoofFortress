@@ -1,6 +1,6 @@
 /**
  * Lead form handler. Every form on the site posts here (multipart FormData).
- * 1. Spam checks: per-IP rate limit, honeypot field `website`, minimum fill time.
+ * 1. Spam checks: per-IP rate limit and honeypot `rf_trap` (dropped). Submits under 3s are delivered flagged [SUSPECT].
  * 2. parseLead() validates. 3. deliverLead() emails the owner (or saves to .tmp/leads in dev).
  * Never answers 200 unless the lead was delivered (bots excepted, they get a quiet 200).
  */
@@ -26,13 +26,15 @@ export async function POST(req: Request) {
     return json({ ok: false, error: `Something went wrong sending the form. ${CALL}` }, 400);
   }
 
-  const elapsed = Number(form.get("elapsed"));
-  if (form.get("website") || (Number.isFinite(elapsed) && elapsed > 0 && elapsed < MIN_FILL_MS)) {
-    return json({ ok: true }, 200);
-  }
+  // Honeypot filled = bot: quiet 200, nothing sent.
+  if (form.get("rf_trap")) return json({ ok: true }, 200);
 
   const parsed = parseLead(form);
   if (!parsed.ok) return json({ ok: false, error: `${parsed.error} Or ${CALL.toLowerCase()}` }, 400);
+
+  // Too fast is usually autofill, sometimes a bot. Never drop it: deliver it flagged [SUSPECT].
+  const elapsed = Number(form.get("elapsed"));
+  if (Number.isFinite(elapsed) && elapsed > 0 && elapsed < MIN_FILL_MS) parsed.lead.suspect = true;
 
   const delivered = await deliverLead(parsed.lead);
   if (!delivered.ok) {

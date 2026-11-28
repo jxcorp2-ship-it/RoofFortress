@@ -96,7 +96,7 @@ export function RoofAgeQuiz() {
       phone: get("phone"),
       email: get("email"),
       address: get("address"),
-      website: get("website"),
+      rf_trap: get("rf_trap"),
       "quiz.roofAge": answers.roofAge.join(","),
       "quiz.material": answers.material.join(","),
       "quiz.pitch": answers.pitch.join(","),
@@ -179,7 +179,7 @@ export function RoofAgeQuiz() {
           </div>
           <div className="hidden" aria-hidden="true">
             <label>
-              Website <input name="website" tabIndex={-1} autoComplete="off" />
+              Leave blank <input name="rf_trap" tabIndex={-1} autoComplete="off" />
             </label>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
