@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens from DESIGN.md (same palette as the legacy site).
+ * Primary #4DBFBF · Secondary #0D1B2A · Tertiary #8B5E3C · Neutral #1A1A1A
+ * Fonts: Manrope (headlines), Inter (body + labels). Subtle roundedness.
+ *
+ * Accessibility: #4DBFBF fails contrast with white text, so teal buttons use
+ * navy text. Use `brand-dark` for teal-colored text on white.
+ */
+@theme {
+  --color-brand: #4dbfbf;
+  --color-brand-dark: #1d7171;
+  --color-brand-tint: #e8f6f6;
+  --color-navy: #0d1b2a;
+  --color-navy-soft: #1b2d40;
+  --color-earth: #8b5e3c;
+  --color-earth-tint: #f5ede6;
+  --color-ink: #1a1a1a;
+  --color-muted: #4a5560;
+  --color-line: #dfe4e8;
+  --color-paper: #f6f8f8;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  /* Phone numbers never break across lines (775-303-1672 stays together). */
+  a[href^="tel:"] {
+    white-space: nowrap;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display text-navy;
+    text-wrap: balance;
+  }
+  a {
+    @apply underline-offset-4;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-brand-dark);
+    outline-offset: 2px;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+  }
+  .section {
+    @apply py-14 sm:py-20;
+  }
+  .eyebrow {
+    @apply mb-2 text-sm font-semibold tracking-wide text-earth uppercase;
+  }
+  .h2 {
+    @apply text-2xl font-extrabold tracking-tight sm:text-3xl;
+  }
+  .lead {
+    @apply text-lg leading-relaxed text-muted;
+  }
+  .prose-plain p {
+    @apply mb-4 leading-relaxed;
+  }
+
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-md px-5 py-3 text-base font-semibold no-underline transition-colors;
+  }
+  .btn-primary {
+    @apply bg-brand text-navy hover:bg-[#3fb0b0];
+  }
+  .btn-dark {
+    @apply bg-navy text-white hover:bg-navy-soft;
+  }
+  .btn-outline {
+    @apply border-2 border-navy text-navy hover:bg-navy hover:text-white;
+  }
+  .btn-outline-light {
+    @apply border-2 border-white/80 text-white hover:bg-white hover:text-navy;
+  }
+
+  .card {
+    @apply rounded-md border border-line bg-white;
+  }
+
+  .field-label {
+    @apply mb-1 block text-sm font-semibold text-navy;
+  }
+  .field {
+    @apply block w-full rounded-md border border-[#b8c2cc] bg-white px-3 py-2.5 text-base text-ink placeholder:text-[#6b7680] focus:border-brand-dark focus:ring-2 focus:ring-brand/50 focus:outline-none;
+  }
+}
+
