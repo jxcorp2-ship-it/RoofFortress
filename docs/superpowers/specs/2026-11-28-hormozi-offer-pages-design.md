@@ -1,6 +1,6 @@
 # Three Hormozi-style offer pages (design)
 
-Date: 2026-11-28. Status: draft for owner approval. Builds on `2026-11-27-nextjs-rebuild-design.md` (branch `nextjs-rebuild`, not yet merged). Research: `docs/research/2026-11-offers-research.md`.
+Date: 2026-11-28. Status: **approved by owner 2026-11-28.** Builds on `2026-11-27-nextjs-rebuild-design.md` (branch `nextjs-rebuild`, not yet merged). Research: `docs/research/2026-11-offers-research.md`.
 
 ## Why
 
