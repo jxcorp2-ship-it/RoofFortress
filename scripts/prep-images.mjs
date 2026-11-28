@@ -21,3 +21,11 @@ for (const [src, out, fn] of jobs) {
   const info = await fn(sharp(src)).toFile(out);
   console.log(`${out}  ${info.width}x${info.height}  ${(info.size / 1024).toFixed(1)} KB`);
 }
+
+// Share card: 1200x630, logo centered on navy.
+const card = await sharp(logo).resize(360, 360).toBuffer();
+const og = await sharp({ create: { width: 1200, height: 630, channels: 3, background: "#0D1B2A" } })
+  .composite([{ input: card, gravity: "center" }])
+  .png({ compressionLevel: 9, palette: true })
+  .toFile("public/og.png");
+console.log(`public/og.png  ${og.width}x${og.height}  ${(og.size / 1024).toFixed(1)} KB`);
