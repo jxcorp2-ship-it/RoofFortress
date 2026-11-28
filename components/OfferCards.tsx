@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getService, offerServices } from "@/content";
+import { getService, guaranteeLine, offerServices } from "@/content";
 import { PriceTag } from "./PriceTag";
 
 /** The three headline offers plus the free inspection. Pages using it must export revalidate = 86400. */
@@ -9,20 +9,25 @@ export function OfferCards() {
     <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
       {offerServices().map((s) => {
         const soon = s.status === "coming-soon";
+        const guarantee = guaranteeLine(s);
         return (
           <article key={s.slug} className={`card flex flex-col p-6 ${soon ? "bg-paper" : ""}`}>
             <p className={`text-xs font-semibold tracking-wide uppercase ${soon ? "text-earth" : "text-brand-dark"}`}>
               {soon ? "Coming soon" : s.warranty}
             </p>
             <h3 className="mt-2 text-xl font-extrabold">{s.name}</h3>
+            <p className="mt-2 font-semibold text-navy">{s.offer?.dreamOutcome ?? s.summary}</p>
             <p className="mt-2 flex-1 text-muted">{s.summary}</p>
-            {s.pricing && (
-              <div className="mt-4">
+            {guarantee && <p className="mt-3 text-sm font-semibold text-brand-dark">✓ {guarantee}</p>}
+            <div className="mt-4">
+              {s.pricing ? (
                 <PriceTag offer={s.pricing} />
-              </div>
-            )}
+              ) : (
+                <p className="inline-block rounded-md bg-earth-tint px-3 py-1 text-sm font-semibold text-earth">Waitlist open</p>
+              )}
+            </div>
             <Link href={`/services/${s.slug}`} className={`btn mt-5 ${soon ? "btn-outline" : "btn-dark"}`}>
-              {soon ? "Get notified" : "Learn more"}
+              {soon ? "Join the waitlist" : "Learn more"}
               <span className="sr-only"> about {s.name}</span>
             </Link>
           </article>

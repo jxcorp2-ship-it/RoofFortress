@@ -31,6 +31,13 @@ export function offerServices(): Service[] {
   return OFFER_ORDER.map((slug) => getService(slug)).filter((s): s is Service => Boolean(s));
 }
 
+/** An offer's guarantee one-liner, prefixed "When we launch:" while it isn't booking. */
+export function guaranteeLine(s: Service): string | null {
+  const g = s.offer?.guarantee;
+  if (!g) return null;
+  return s.status === "coming-soon" ? `When we launch: ${g.title}` : g.title;
+}
+
 export function getPost(slug: string) {
   return posts.find((p) => p.slug === slug);
 }

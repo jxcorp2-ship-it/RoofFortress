@@ -53,7 +53,7 @@ describe("sitemap and robots", () => {
 
   test("uses real per-page dates, not the build time", () => {
     const rejuv = sitemap().find((e) => e.url.endsWith("/services/roof-rejuvenation"));
-    expect(String(rejuv?.lastModified)).toBe("2026-11-27");
+    expect(String(rejuv?.lastModified)).toBe(services.find((s) => s.slug === "roof-rejuvenation")!.updated);
   });
 
   test("robots blocks the report and thank-you pages and points at the sitemap", () => {

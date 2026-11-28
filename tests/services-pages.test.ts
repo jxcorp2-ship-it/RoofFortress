@@ -1,7 +1,14 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { getService } from "@/content";
+import { OfferPage } from "@/components/OfferPage";
 import * as servicePage from "@/app/services/[slug]/page";
 import * as servicesIndex from "@/app/services/page";
 import * as homePage from "@/app/page";
+
+// LeadForm calls useRouter; there is no app router in unit tests.
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => {} }), notFound: () => {} }));
 
 async function meta(slug: string) {
   return servicePage.generateMetadata({ params: Promise.resolve({ slug }) });
@@ -34,4 +41,42 @@ test("pages showing prices rebuild daily", () => {
   expect(servicePage.revalidate).toBe(86400);
   expect(servicesIndex.revalidate).toBe(86400);
   expect(homePage.revalidate).toBe(86400);
+});
+
+describe("offer pages", () => {
+  const html = (slug: string) => renderToStaticMarkup(createElement(OfferPage, { service: getService(slug)! }));
+  /** Visible text, tags removed, whitespace collapsed. */
+  const text = (h: string) => h.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+
+  test("screw-down is a waitlist page with a from price and no booking", () => {
+    const h = html("metal-roof-screw-down");
+    const t = text(h);
+    expect(t).toContain("Join the waitlist");
+    expect(t).toContain("From $1.25");
+    expect(t).not.toContain("Get my free inspection");
+    expect(t).not.toMatch(/\bBook\b/);
+    expect(t).toContain("When we launch");
+  });
+
+  test("rejuvenation shows the guarantee and the transferable warranty", () => {
+    const t = text(html("roof-rejuvenation"));
+    expect(t).toContain("re-treat it free");
+    expect(t).toContain("transferable");
+    expect(t).toContain("Get my free inspection");
+  });
+
+  test("coating promises no warranty", () => {
+    const h = html("roof-coating");
+    expect(h.toLowerCase()).not.toContain("warranty");
+    expect(text(h)).toContain("Join the waitlist");
+    expect(text(h)).not.toContain("When we launch");
+  });
+
+  test("sections appear in the spec order", () => {
+    const h = html("roof-rejuvenation");
+    const order = ["hero", "proof", "problems", "included", "guarantee", "why-now", "photos", "faq", "book"];
+    const at = order.map((id) => h.indexOf(`id="${id}"`));
+    expect(at.every((i) => i >= 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+  });
 });

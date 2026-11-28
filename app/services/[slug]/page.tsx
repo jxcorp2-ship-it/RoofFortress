@@ -6,6 +6,7 @@ import { pageMetadata } from "@/lib/seo";
 import { serviceSchema } from "@/lib/jsonld";
 import { JsonLd } from "@/components/JsonLd";
 import { LeadForm } from "@/components/LeadForm";
+import { OfferPage } from "@/components/OfferPage";
 import { PriceTag } from "@/components/PriceTag";
 import { Breadcrumbs, CTASection, FAQList, PageHero } from "@/components/ui";
 
@@ -33,6 +34,7 @@ export async function generateMetadata({ params }: Props) {
 export default async function ServicePage({ params }: Props) {
   const s = getService((await params).slug);
   if (!s) notFound();
+  if (s.kind === "offer") return <OfferPage service={s} />;
   const soon = s.status === "coming-soon";
   const path = `/services/${s.slug}`;
 

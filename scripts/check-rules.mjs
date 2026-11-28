@@ -17,6 +17,7 @@ const rules = [
   { re: /\bleak repair\b/i, why: "offers leak repair" },
   { re: /\b(algae|moss) removal\b/i, why: "offers algae/moss removal" },
   { re: /\{\{/, why: "unfilled {{placeholder}}" },
+  { re: /\bonly \d+ (spots|slots)\b|\btoday only\b|\bact now\b|\blimited time\b/i, why: "invented scarcity" },
   { re: /href="[^"]*\.html(["#?])/, why: "link to an old .html URL" },
   {
     // Not licensed yet: no licensed/bonded/insured claims. Blog posts discuss other companies;

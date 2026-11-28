@@ -25,3 +25,7 @@ describe("checkPage", () => {
     expect(checkPage("/", page('<script>var licensed = 1</script><p>ok</p>'))).toEqual([]);
   });
 });
+
+test("flags invented scarcity", () => {
+  expect(checkPage("/services/x", page("<p>Only 3 spots left</p>")).join("\n")).toMatch(/scarcity/i);
+});
