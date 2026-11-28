@@ -130,3 +130,29 @@
 - Modify: `CLAUDE.md` (where `PRICING_CONFIG` lives and how to edit it; the estimate lead; the CTA switch on status), `PLACEHOLDERS.md` (comparison badge claim to verify; screw-down rates now $2.25 base, confirm after first jobs)
 - [ ] **Step 1:** Update the docs. Run `npm test && npm run build && npm run check:output`, all clean. Commit `docs: screw-down quote tool`.
 - [ ] **Step 2:** `git push`, wait for the Vercel status on HEAD to succeed (`gh api repos/jxcorp2-ship-it/RoofFortress/commits/<sha>/statuses`), and report. Do not merge.
+
+### Task 5: Pre-launch mode (owner, 2026-11-28: jobs start March 2027; capacity 10 roofs/week)
+
+**Files:**
+- Modify: `content/config.ts` (add `LAUNCH`), `content/validate.ts`, `content/services.ts` (urgency lines), `components/OfferPage.tsx`, `components/LeadForm.tsx`, `components/RoofAgeQuiz.tsx`, `components/OfferCards.tsx`, `app/page.tsx` (hero), `app/thank-you/page.tsx`, `components/ScrewDownQuote.tsx` (CTA label), `CLAUDE.md`
+- Test: `tests/content.test.ts`, `tests/services-pages.test.ts`, `tests/check-output.test.ts`
+
+**Interfaces:**
+- Produces: `LAUNCH = { preLaunch: true, label: "March 2027", capacityPerWeek: 10 }` in content/config.ts (edit `preLaunch` to false when jobs start). `launchLine(): string | null` in content/index.ts returns `"Taking reservations now for March 2027. We book up to 10 roofs a week."` while `preLaunch`, else `"We book up to 10 roofs a week."`.
+- Behavior while `LAUNCH.preLaunch`:
+  - A thin site-wide strip under the header shows `launchLine()`.
+  - The rejuvenation hero and #book quick form button reads "Reserve my free March inspection". The full inspection form button reads "Reserve my free inspection", and its date field is labelled "Preferred date (from March 2027)" with `min` set to 2027-03-01.
+  - The rejuvenation `why-now` urgency ends with the capacity sentence.
+  - The screw-down quote CTA stays "Save this estimate & join the waitlist".
+  - The thank-you copy for quick/inspection says "We'll call you to set a date in March."
+  - The home hero CTA reads "Reserve a free inspection".
+- Validation: while `preLaunch`, any string in services/faqs/home copy matching `/\b(book now|this week|today|same[- ]day|tomorrow)\b/i` fails the build. check-rules flags "Book now" on built pages (the header's "Book Free Inspection" becomes "Reserve Free Inspection" while preLaunch).
+- [ ] **Step 1: Failing tests:**
+  - `launchLine()` includes "March 2027" and "10 roofs a week".
+  - The rejuvenation OfferPage markup contains "Reserve my free March inspection" and no "Get my free inspection".
+  - The `validateContent` copy "Book now" fails while preLaunch.
+  - `checkPage` flags "Book now".
+- [ ] **Step 2:** `npm test`, expect FAIL.
+- [ ] **Step 3:** Implement.
+- [ ] **Step 4:** `npm test && npm run build && npm run check:output && npm run lint && npm run typecheck`, all clean.
+- [ ] **Step 5:** Commit `feat: pre-launch mode — reservations for March 2027, 10 roofs a week`.
