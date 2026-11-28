@@ -1,5 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import { deliverLead, leadEmailHtml, leadSubject, parseLead, type Lead } from "@/lib/leads";
+import { leadSmsBody } from "@/lib/sms";
 import { POST } from "@/app/api/quote/route";
 
 function fd(fields: Record<string, string>): FormData {
@@ -76,6 +77,55 @@ describe("parseLead", () => {
   test("collects quiz answers", () => {
     const r = parseLead(fd({ form: "quiz", firstName: "Jo", phone: "7755550111", source: "/", "quiz.roofAge": "10-15", "quiz.pitch": "steep" }));
     expect(r.ok && r.lead.quiz).toEqual({ roofAge: "10-15", pitch: "steep" });
+  });
+});
+
+describe("estimate leads", () => {
+  const est = {
+    form: "estimate",
+    firstName: "Pat",
+    phone: "775-555-0142",
+    zip: "89523",
+    source: "/tools/screw-down-quote",
+    "estimate.area": "2000",
+    "estimate.low": "4280",
+    "estimate.high": "4730",
+  };
+
+  test("parses an estimate lead and keeps whitelisted fields and zip", () => {
+    const r = parseLead(fd(est));
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.lead.estimate?.low).toBe("4280");
+      expect(r.lead.zip).toBe("89523");
+    }
+  });
+
+  test("drops unknown estimate keys", () => {
+    const r = parseLead(fd({ ...est, "estimate.evil": "x" }));
+    expect(r.ok && r.lead.estimate).not.toHaveProperty("evil");
+  });
+
+  test("rejects a non-Nevada zip", () => {
+    const r = parseLead(fd({ ...est, zip: "96161" }));
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error).toMatch(/Nevada zip/);
+  });
+
+  test("rejects a missing zip", () => {
+    expect(parseLead(fd({ ...est, zip: "" })).ok).toBe(false);
+  });
+
+  test("SMS body includes the formatted estimate range", () => {
+    const r = parseLead(fd(est));
+    expect(r.ok && leadSmsBody(r.lead)).toContain("Estimate: $4,280–$4,730");
+  });
+
+  test("email lists estimate rows and zip", () => {
+    const r = parseLead(fd(est));
+    const html = r.ok ? leadEmailHtml(r.lead) : "";
+    expect(html).toContain("Estimate: low");
+    expect(html).toContain("Zip");
   });
 });
 

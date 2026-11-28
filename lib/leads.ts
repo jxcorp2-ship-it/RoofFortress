@@ -8,7 +8,7 @@
 import { site } from "@/content/site";
 import { leadSmsBody, sendSmsAlert } from "./sms";
 
-export const LEAD_FORMS = ["inspection", "notify", "quiz", "quick"] as const;
+export const LEAD_FORMS = ["inspection", "notify", "quiz", "quick", "estimate"] as const;
 export type LeadForm = (typeof LEAD_FORMS)[number];
 
 export type Lead = {
@@ -29,6 +29,10 @@ export type Lead = {
   roofSize?: string;
   buildingType?: string;
   quiz?: Record<string, string>;
+  /** Screw-down quote tool inputs and result, whitelisted by ESTIMATE_KEYS. */
+  estimate?: Record<string, string>;
+  /** Nevada zip (89xxx), required on estimate leads. */
+  zip?: string;
   /** Filled faster than a person usually can (often just autofill). Delivered, but flagged. */
   suspect?: boolean;
   /** Page path the lead came from. */
@@ -40,6 +44,9 @@ const NOTES_MAX = 2000;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const FIELD_MAX = 200;
 const OPTIONAL = ["lastName", "email", "address", "roofType", "roofAge", "preferredDate", "preferredTime", "interest", "roofSize", "buildingType"] as const;
+
+export const ESTIMATE_KEYS = ["area", "squares", "pitch", "height", "fastener", "boots", "ridge", "stitch", "screws", "low", "high", "perSqFt", "minimumApplied"] as const;
+const NEVADA_ZIP = /^89\d{3}$/;
 
 function str(v: FormDataEntryValue | null, max = FIELD_MAX): string {
   return typeof v === "string" ? v.trim().slice(0, max) : "";
@@ -74,6 +81,18 @@ export function parseLead(form: FormData, now: Date = new Date()): ParseResult {
   for (const [k, v] of form.entries()) if (k.startsWith("quiz.")) quiz[k.slice(5)] = str(v);
   if (Object.keys(quiz).length) lead.quiz = quiz;
 
+  if (type === "estimate") {
+    const estimate: Record<string, string> = {};
+    for (const key of ESTIMATE_KEYS) {
+      const v = str(form.get(`estimate.${key}`));
+      if (v) estimate[key] = v;
+    }
+    if (Object.keys(estimate).length) lead.estimate = estimate;
+    const zip = str(form.get("zip"));
+    if (!NEVADA_ZIP.test(zip)) return { ok: false, error: "Please add a Nevada zip code (89xxx)." };
+    lead.zip = zip;
+  }
+
   if (type === "inspection" && (!lead.address || !lead.preferredDate)) {
     return { ok: false, error: "Please add the property address and a preferred date." };
   }
@@ -106,8 +125,10 @@ export function leadEmailHtml(lead: Lead): string {
     ["Roof age", lead.roofAge],
     ["Preferred date", lead.preferredDate],
     ["Preferred time", lead.preferredTime],
+    ["Zip", lead.zip],
     ["Notes", lead.notes],
     ...Object.entries(lead.quiz ?? {}).map(([k, v]) => [`Quiz: ${k}`, v] as [string, string]),
+    ...Object.entries(lead.estimate ?? {}).map(([k, v]) => [`Estimate: ${k}`, v] as [string, string]),
     ["Page", lead.source],
   ];
   const body = rows

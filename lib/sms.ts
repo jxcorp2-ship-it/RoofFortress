@@ -1,5 +1,6 @@
 import { site } from "@/content/site";
 import type { Lead } from "./leads";
+import { formatUSD } from "./screwDownQuote";
 
 /**
  * Optional SMS alert via Twilio's REST API (no SDK). Never throws: if Twilio isn't
@@ -38,11 +39,19 @@ function shorten(text: string, max: number) {
   return t.length > max ? t.slice(0, max - 1).trimEnd() + "…" : t;
 }
 
+function estimateLine(lead: Lead): string {
+  const low = Number(lead.estimate?.low);
+  const high = Number(lead.estimate?.high);
+  if (!lead.estimate?.low || !lead.estimate?.high || !Number.isFinite(low) || !Number.isFinite(high)) return "";
+  return `Estimate: ${formatUSD(low)}–${formatUSD(high)}`;
+}
+
 export function leadSmsBody(lead: Lead): string {
   const what = lead.interest || lead.form;
   return [
     `New Roof Fortress lead (${what})`,
     `${[lead.firstName, lead.lastName].filter(Boolean).join(" ")}: +1${lead.phone}`,
+    estimateLine(lead),
     lead.address ? `Address: ${shorten(lead.address, 80)}` : "",
     lead.notes ? `"${shorten(lead.notes, 120)}"` : "",
   ]
