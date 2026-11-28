@@ -4,7 +4,7 @@ and write content/postBodies.ts. Run after port-posts.py:  python3 -I scripts/ed
 Every edit must match at least once, or the script fails (so a stale edit can't silently do nothing).
 Why the edits (owner decisions, 2026-11-27): no leak repair / algae offers; Nevada service area only;
 6-year warranty for rejuvenation only; rejuvenation is priced per sq ft (no old flat price ranges);
-no unconfirmed promises (same-day, transferable warranty); Roof Fortress now plans coatings.
+no unconfirmed promises (same-day); the warranty IS transferable (owner, 2026-11-28); Roof Fortress now plans coatings.
 """
 import json
 import re
@@ -22,10 +22,9 @@ LINKS = [
 EDITS = {
     "replace-or-rejuvenate-reno": [
         ("A rejuvenation treatment on the same roof runs <strong>$1,800–$3,500</strong>.", f"A rejuvenation treatment is {PRICE}, for up to 80% less."),
-        ("A rejuvenated roof with a transferable 6-year warranty", "A rejuvenated roof with a 6-year warranty"),
         ("A rejuvenation treatment at $2,000–$3,500 that buys", "A rejuvenation treatment that buys"),
         ("rejuvenation can add 6–15 years at a fraction of replacement cost", "rejuvenation adds 6+ years per treatment, with a 6-year warranty, for up to 80% less than replacement"),
-        ("you're extending functional life and transferring a warranty without overinvesting", "you're extending functional life with a documented warranty without overinvesting"),
+        ("you're extending functional life and transferring a warranty without overinvesting", "you're extending functional life and passing a transferable warranty to the buyer without overinvesting"),
     ],
     "lake-tahoe-truckee-roofing": [
         (

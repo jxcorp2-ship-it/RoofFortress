@@ -21,7 +21,7 @@ export const services: Service[] = [
     intro:
       "Patented GreenSoy™ Technology soaks into asphalt shingles and restores their flexibility, UV resistance and waterproofing from the inside out. No tear-off. Up to 4 treatments over the life of your roof.",
     summary: "Restore aging asphalt shingles for up to 80% less than a new roof. Installed in 1 day.",
-    highlights: ["6-Year Warranty", "Installed in 1 day", "Up to 80% less than a new roof", "Up to 4 treatments possible"],
+    highlights: ["6-Year transferable warranty", "Installed in 1 day", "Up to 80% less than a new roof", "Up to 4 treatments possible"],
     body: [
       "GreenSoy™ Technology, developed by Fresh Brands, builds on bio-based asphalt research from Iowa State University. It's made from soybean oil, the same kind of natural oils that keep asphalt shingles flexible and waterproof when they're new.",
       "Over time, sun and weather cycles dry those oils out, leaving shingles brittle, cracked and vulnerable. GreenSoy™ soaks into the shingle and replaces the lost oils, bringing it back close to its original condition without any tear-off.",
@@ -46,7 +46,7 @@ export const services: Service[] = [
     faqs: [
       {
         q: "How long does the treatment last?",
-        a: "Each treatment comes with a 6-year warranty. Up to four treatments are possible over the life of your roof, and each one is backed by its own 6-year warranty.",
+        a: "Each treatment comes with a 6-year warranty, and it's transferable: it stays with the home if you sell. Up to four treatments are possible over the life of your roof, each backed by its own 6-year warranty.",
       },
       {
         q: "Will it change how my roof looks?",

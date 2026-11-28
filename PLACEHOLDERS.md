@@ -13,3 +13,4 @@
 | Candidate age range | Service page says 5–22 years, home FAQ says 5–20 (both from the old site) | pick one |
 | Industry figures in blog posts | `content/postBodies.ts` (replacement costs, UV %, snowfall) | carried over from the old site, unverified |
 | Legal pages | `content/legal.ts` | rewritten without the "licensed and insured" claim; owner to review |
+| Coating product for metal/low-slope roofs | `content/services.ts` → `roof-coating` | Fresh Roof is for shingles; metal coating product still to pick (see research doc) |

@@ -571,7 +571,7 @@ export const posts: Post[] = [
       },
       {
         "type": "p",
-        "html": "A rejuvenated roof with a 6-year warranty is a genuine selling point. Buyers — and their inspectors — notice a well-maintained roof. If you're planning to sell within the next several years, replacing a roof that still has functional life remaining often doesn't return full value at sale. A rejuvenation treatment that buys the roof 6+ more years and comes with a warranty is frequently the highest-ROI roofing investment you can make before listing. It signals maintenance without overinvesting in a roof you won't be living under long-term."
+        "html": "A rejuvenated roof with a transferable 6-year warranty is a genuine selling point. Buyers — and their inspectors — notice a well-maintained roof. If you're planning to sell within the next several years, replacing a roof that still has functional life remaining often doesn't return full value at sale. A rejuvenation treatment that buys the roof 6+ more years and comes with a warranty is frequently the highest-ROI roofing investment you can make before listing. It signals maintenance without overinvesting in a roof you won't be living under long-term."
       },
       {
         "type": "h2",
@@ -666,7 +666,7 @@ export const posts: Post[] = [
       },
       {
         "q": "Does rejuvenation affect a home sale?",
-        "a": "Positively, when done correctly. A rejuvenated roof with an active 6-year warranty is a documented maintenance item that shows buyers the roof has been cared for. Buyers' inspectors will note it. For homeowners planning to sell in 3–7 years, rejuvenation frequently offers higher ROI than full replacement — you're extending functional life with a documented warranty without overinvesting in a roof you won't live under long-term."
+        "a": "Positively, when done correctly. A rejuvenated roof with an active 6-year warranty is a documented maintenance item that shows buyers the roof has been cared for. Buyers' inspectors will note it. For homeowners planning to sell in 3–7 years, rejuvenation frequently offers higher ROI than full replacement — you're extending functional life and passing a transferable warranty to the buyer without overinvesting in a roof you won't live under long-term."
       }
     ]
   }

@@ -89,7 +89,7 @@ export const terms: LegalDoc = {
   title: "Terms of Service",
   metaDescription:
     "Terms for using rooffortress.com and Roof Fortress services: free inspections, quotes, the 6-year rejuvenation warranty, payment, liability and Nevada law.",
-  updated: "2026-11-27",
+  updated: "2026-11-28",
   sections: [
     {
       title: "1. Agreement to terms",
@@ -115,7 +115,7 @@ export const terms: LegalDoc = {
       list: [
         "The warranty covers defects in the rejuvenation treatment itself: premature shingle degradation caused by the treatment.",
         "It doesn't cover pre-existing damage, structural issues, storm damage, damage from foot traffic, or roofs that weren't eligible for treatment when it was applied.",
-        "The warranty is non-transferable and applies to the original property address only.",
+        "The warranty is transferable: it stays with the home and passes to the next owner if you sell.",
         "Up to 4 treatments may be applied over the life of a qualifying roof. Each treatment carries its own 6-year warranty term.",
         "Warranty claims must be sent in writing to hello@rooffortress.com within the warranty period.",
       ],

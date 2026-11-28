@@ -33,6 +33,12 @@ Across sources: **thickness (dry mils) sets the warranty tier**. One metal spec 
 
 Sparks has branches of ABC Supply, Beacon, SRS and Pacific Supply ([Buildermuse](https://buildermuse.com/suppliers/roofing/nv/)). Beacon's Sparks branch covers Northern Nevada and Truckee/Tahoe ([Beacon](https://locations.becn.com/nv/sparks/sparks-nv-89431/108)). Sierra Roofing Supply and R & S Supply are in Reno. None of the results confirmed which brands each one stocks, so call and ask about GAF Unisil and Sika.
 
+## Owner answers (2026-11-28)
+
+- **Coating work needs the contractor license.** The coating offer stays "coming soon" until the Nevada license is issued.
+- **Nevada only** for now.
+- The owner's spray product is **Fresh Roof** (Fresh Brands, Ames, Iowa), the soy-based GreenSoy™ treatment, with a **transferable** 6-year warranty ([Fresh Roof Tulsa FAQ](https://www.freshrooftulsa.com/faqs), [gonano](https://gonano.com/en/blog/roof-rejuvenation-buyers-guide-2026); one Iowa contractor lists 5 years, [Hackney](https://hackney-construction.com/blog/post3.html), so confirm the current term with Fresh Brands). No source describes Fresh Roof for **metal** roofs: it's marketed for asphalt shingles. If the coating offer is meant for metal and low-slope roofs, it still needs a separate coating product (options below).
+
 ## Licensing (important)
 
 Nevada roofing work falls under NSCB classification **C-15 / C-15a**, which covers "watertight and weatherproof material on roofs", including urethane ([roofinglicensecheck](https://www.roofinglicensecheck.com/states/nevada), [nevadacontractorlicense.com](https://nevadacontractorlicense.com/license-types/)). Coating work very likely falls under it, but **no source confirmed coating-only jobs specifically. Ask the NSCB directly** and check NAC 624. This is another reason the coating page stays "coming soon" until the license is issued.
