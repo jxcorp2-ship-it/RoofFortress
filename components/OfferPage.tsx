@@ -15,7 +15,7 @@ import { LeadForm } from "./LeadForm";
 import { PriceTag } from "./PriceTag";
 import { Breadcrumbs, FAQList } from "./ui";
 
-const AREA = "Reno, Sparks, Carson City and Tahoe";
+const AREA = site.areaLine;
 
 export function OfferPage({ service: s }: { service: Service }) {
   const o = s.offer;

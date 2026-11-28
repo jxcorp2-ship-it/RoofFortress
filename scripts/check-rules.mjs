@@ -28,7 +28,7 @@ const rules = [
     skip: isBlog,
   },
   { re: /\b(Truckee|South Lake Tahoe|Kings Beach|Tahoe City)\b/, why: "California town outside the blog", skip: isBlog },
-  { re: /6-year warranty(?! on rejuvenation)/i, why: "6-Year Warranty outside rejuvenation pages", skip: (r) => WARRANTY_OK.has(r) || isBlog(r) },
+  { re: /6-year\s+(?:transferable\s+)?warranty(?! on rejuvenation)/i, why: "6-Year Warranty outside rejuvenation pages", skip: (r) => WARRANTY_OK.has(r) || isBlog(r) },
 ];
 
 /** Problems on one built page. `route` is its URL path. */

@@ -41,6 +41,11 @@ describe("validateContent", () => {
     expect(errors.join("\n")).toMatch(/warranty/i);
   });
 
+  test("6-year transferable warranty in copy outside rejuvenation is rejected", () => {
+    const errors = validateContent(withService("roof-maintenance-plans", { intro: "Comes with a 6-year transferable warranty." }));
+    expect(errors.join("\n")).toMatch(/6-Year Warranty/);
+  });
+
   test("a special without a valid endsOn is rejected", () => {
     const input = real();
     const rejuvenation = { ...input.offerValues.rejuvenation, special: { price: 1.75, label: "Deal", endsOn: "soon" } };
@@ -95,6 +100,32 @@ describe("validateContent", () => {
     test("a warranty-years claim in roof-coating while uncertified is rejected", () => {
       const errors = validateContent(withOffer("roof-coating", { nextStep: "Includes a 20-year warranty." }));
       expect(errors.join("\n")).toMatch(/certified/);
+    });
+
+    test("a warranty-years claim in roof-coating faqs while uncertified is rejected", () => {
+      const faqsWith = [{ q: "Is it covered?", a: "Yes, a 10-year warranty." }];
+      const errors = validateContent(withService("roof-coating", { faqs: faqsWith }));
+      expect(errors.join("\n")).toMatch(/certified/);
+    });
+
+    test("a guarantee in roof-coating offer proof while uncertified is rejected", () => {
+      const errors = validateContent(withOffer("roof-coating", { proof: ["Guaranteed watertight"] }));
+      expect(errors.join("\n")).toMatch(/certified/);
+    });
+
+    test("the screw-down special needs a valid end date and a lower price", () => {
+      const input = real();
+      const screwDown = { ...input.offerValues.screwDown, special: { price: 1.5, label: "Deal", endsOn: "soon" } };
+      expect(validateContent({ ...input, offerValues: { ...input.offerValues, screwDown } }).join("\n")).toMatch(/screwDown.*endsOn/);
+      const high = { ...screwDown, special: { price: 9, label: "Deal", endsOn: "2027-01-01" } };
+      expect(validateContent({ ...input, offerValues: { ...input.offerValues, screwDown: high } }).join("\n")).toMatch(/screwDown.*below/);
+    });
+
+    test("a coming-soon service cannot show a special", () => {
+      const input = withService("metal-roof-screw-down", { pricing: "screwDown" });
+      const screwDown = { ...input.offerValues.screwDown, special: { price: 1.0, label: "Deal", endsOn: "2027-01-01" } };
+      const errors = validateContent({ ...input, offerValues: { ...input.offerValues, screwDown } });
+      expect(errors.join("\n")).toMatch(/coming-soon.*special/);
     });
 
     test("scarcity wording in any offer is rejected", () => {

@@ -94,7 +94,7 @@ export const services: Service[] = [
         { item: "12-month follow-up check", detail: "We come back a year later and check the treatment is doing its job." },
       ],
       guarantee: {
-        title: "Re-treated free if it fails the 12-month check",
+        title: "Qualified roofs re-treated free if they fail the 12-month check",
         text: "If our inspection says your roof qualifies and it doesn't pass the 12-month follow-up check, we re-treat it free.",
       },
       urgency: "We apply only on dry days above 40°F, so spring and summer dates fill first.",
@@ -198,15 +198,15 @@ export const services: Service[] = [
     kind: "offer",
     metaTitle: "Commercial Roof Coating in Reno — Coming Soon | Roof Fortress",
     metaDescription:
-      "Commercial roof coating in Reno, Sparks and Carson City: a sealed, reflective silicone roof without a tear-off. Free roof survey. Join the waitlist.",
+      "Commercial roof coating in Reno, Sparks and Carson City: a silicone coating applied over your existing roof, with a free roof survey first. Join the waitlist.",
     eyebrow: "Coming soon",
     headline: "Commercial roof coating",
     intro:
-      "A premium silicone roof coating seals the whole roof in one continuous layer that reflects the sun and keeps water out, right over the roof you already have.",
-    summary: "A sealed, reflective silicone roof for commercial buildings, without a tear-off.",
+      "A premium silicone roof coating is applied in one continuous layer over the roof you already have, after a free roof survey.",
+    summary: "A silicone roof coating for commercial buildings, applied over the existing roof with no tear-off.",
     highlights: ["Commercial buildings", "No tear-off", "Free roof survey"],
     body: [
-      "A roof coating is liquid-applied and cures into a flexible, waterproof layer over the existing roof. It covers the seams and fasteners and protects the surface from sun and standing water.",
+      "A roof coating is liquid-applied and cures into a flexible layer over the existing roof. It goes over the seams, fasteners and the rest of the roof surface.",
       "We're choosing the silicone system best suited to Reno's high-desert sun, freeze-thaw winters and snow.",
       "This service isn't booking yet. Join the waitlist and we'll reach out to set up your free roof survey when it launches.",
     ],
@@ -234,7 +234,7 @@ export const services: Service[] = [
     ],
     updated: "2026-11-28",
     offer: {
-      dreamOutcome: "A sealed, reflective roof without a tear-off",
+      dreamOutcome: "A silicone-coated commercial roof, without a tear-off",
       nextStep: "We're not booking yet. Join the waitlist and the first buildings on it get the first free roof surveys.",
       proof: ["Free roof survey, then a written quote", "Premium silicone roof coating", "No tear-off", "For commercial buildings"],
       obstacles: [
@@ -243,12 +243,12 @@ export const services: Service[] = [
           solution: "A silicone coating goes over the roof you already have. No tear-off, no hauling away old roofing.",
         },
         {
-          problem: "Seams and fasteners keep letting water in.",
-          solution: "The coating cures into one continuous layer over the seams and fasteners.",
+          problem: "You want to know what the work involves.",
+          solution: "We clean and prep the roof, then apply the silicone coating in one continuous layer over the whole surface.",
         },
         {
-          problem: "The roof bakes in the summer sun.",
-          solution: "A reflective coating bounces sunlight back instead of soaking it up.",
+          problem: "You can't budget without a price.",
+          solution: "The free roof survey comes first, then you get a written quote before any work is scheduled.",
         },
         {
           problem: "You don't know if your roof can be coated.",
@@ -259,7 +259,7 @@ export const services: Service[] = [
         { item: "Free roof survey", detail: "We walk the roof and check whether it's a good candidate for coating." },
         { item: "Written quote", detail: "What we'll do and what it costs, in writing." },
         { item: "Surface cleaning and prep", detail: "So the coating bonds to the roof." },
-        { item: "Premium silicone roof coating", detail: "One continuous, reflective layer over the whole roof." },
+        { item: "Premium silicone roof coating", detail: "One continuous layer over the whole roof." },
       ],
       bonuses: [],
       urgency: "The first buildings on the list get the first survey dates.",

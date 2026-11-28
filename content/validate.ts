@@ -26,9 +26,10 @@ const ALWAYS_BANNED: [RegExp, string][] = [
   [/\b(elevate|seamless|unlock)\w*/i, "AI-fluff word"],
 ];
 const LICENSE_WORDS = /\b(licensed|bonded|insured)\b/i;
-const WARRANTY_WORDS = /6-year warranty/i;
+const WARRANTY_WORDS = /6-year\s+(transferable\s+)?warranty/i;
 const SCARCITY = /\bonly \d+ (spots|slots)\b|\btoday only\b|\bact now\b|\blimited time\b/i;
 const WARRANTY_YEARS = /\b\d+\s*-?\s*(year|yr)s?\b.*warrant/i;
+const COATING_PROMISE = /guarant|warrant/i;
 const REJUVENATION = "roof-rejuvenation";
 const COATING_SLUG = "roof-coating";
 
@@ -78,14 +79,18 @@ export function validateContent(input: ContentInput): string[] {
       errors.push(`services.${s.slug}: coming-soon services can only show a "from" price`);
     }
 
+    if (s.slug === COATING_SLUG && !coating.certified) {
+      for (const [path, text] of strings(s, `services.${s.slug}`)) {
+        if (WARRANTY_YEARS.test(text)) errors.push(`${path}: warranty years need COATING.certified`);
+        if (COATING_PROMISE.test(text)) errors.push(`${path}: guarantee/warranty wording needs COATING.certified`);
+      }
+    }
+
     if (s.kind === "offer" && !s.offer) errors.push(`services.${s.slug}.offer: offer services need an offer block`);
     if (s.offer) {
       const offerStrings = strings(s.offer, `services.${s.slug}.offer`);
       for (const [path, text] of offerStrings) {
         if (SCARCITY.test(text)) errors.push(`${path}: scarcity wording has no basis`);
-        if (s.slug === COATING_SLUG && !coating.certified && WARRANTY_YEARS.test(text)) {
-          errors.push(`${path}: warranty years need COATING.certified`);
-        }
       }
       if (s.slug === COATING_SLUG && !coating.certified && s.offer.guarantee) {
         errors.push(`services.${s.slug}.offer.guarantee: roof coating needs COATING.certified before it can carry a guarantee`);
@@ -93,10 +98,16 @@ export function validateContent(input: ContentInput): string[] {
     }
   }
 
-  const special = offerValues.rejuvenation.special;
-  if (special) {
-    if (!isDate(special.endsOn)) errors.push("OFFER_VALUES.rejuvenation.special.endsOn: needs a real YYYY-MM-DD end date");
-    if (special.price >= offerValues.rejuvenation.regular) errors.push("OFFER_VALUES.rejuvenation.special.price: must be below the regular price");
+  for (const [key, pricing] of Object.entries(offerValues) as [keyof ContentInput["offerValues"], OfferPricing][]) {
+    const special = pricing.special;
+    if (!special) continue;
+    if (!isDate(special.endsOn)) errors.push(`OFFER_VALUES.${key}.special.endsOn: needs a real YYYY-MM-DD end date`);
+    if (special.price >= pricing.regular) errors.push(`OFFER_VALUES.${key}.special.price: must be below the regular price`);
+    for (const s of services) {
+      if (s.status === "coming-soon" && s.pricing === key) {
+        errors.push(`services.${s.slug}: coming-soon services cannot show a special (OFFER_VALUES.${key}.special)`);
+      }
+    }
   }
 
   return errors;

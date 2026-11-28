@@ -29,3 +29,8 @@ describe("checkPage", () => {
 test("flags invented scarcity", () => {
   expect(checkPage("/services/x", page("<p>Only 3 spots left</p>")).join("\n")).toMatch(/scarcity/i);
 });
+
+test("flags the 6-year transferable warranty outside rejuvenation pages", () => {
+  expect(checkPage("/services/roof-coating", page("<p>A 6-year transferable warranty</p>")).join("\n")).toMatch(/6-Year Warranty/);
+  expect(checkPage("/services/roof-rejuvenation", page("<p>A 6-year transferable warranty</p>"))).toEqual([]);
+});
