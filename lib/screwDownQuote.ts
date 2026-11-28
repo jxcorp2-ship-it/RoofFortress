@@ -39,6 +39,19 @@ export function clampArea(n: number, cfg: PricingConfig = PRICING_CONFIG): numbe
 export const squaresFromArea = (a: number): number => Math.round(a / 10) / 10;
 export const areaFromSquares = (s: number): number => Math.round(s * 100);
 
+/** Typed text to a number; blank or non-numeric is NaN (Number("") would be 0). */
+const toNumber = (text: string): number => (text.trim() === "" ? NaN : Number(text));
+
+/** Typed sq ft to an area: blank or junk gives the default, otherwise clamped. */
+export function parseArea(text: string, cfg: PricingConfig = PRICING_CONFIG): number {
+  return clampArea(toNumber(text), cfg);
+}
+
+/** Typed roofing squares to an area: blank or junk gives the default, otherwise clamped. */
+export function parseSquares(text: string, cfg: PricingConfig = PRICING_CONFIG): number {
+  return clampArea(areaFromSquares(toNumber(text)), cfg);
+}
+
 export function formatUSD(n: number): string {
   return "$" + Math.round(n).toLocaleString("en-US");
 }

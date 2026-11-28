@@ -3,6 +3,8 @@ import { PRICING_CONFIG } from "@/content/screwDownPricing";
 import {
   areaFromSquares,
   clampArea,
+  parseArea,
+  parseSquares,
   formatUSD,
   quote,
   screwEstimate,
@@ -74,5 +76,20 @@ describe("helpers", () => {
   });
   test("config carries the included list", () => {
     expect(PRICING_CONFIG.included).toHaveLength(4);
+  });
+});
+
+describe("parsing typed area", () => {
+  test("blank or non-numeric sq ft falls back to the default", () => {
+    expect(parseArea("")).toBe(2000);
+    expect(parseArea("  ")).toBe(2000);
+    expect(parseArea("abc")).toBe(2000);
+    expect(parseArea("100")).toBe(500);
+    expect(parseArea("2050")).toBe(2050);
+  });
+
+  test("squares parse to an area", () => {
+    expect(parseSquares("")).toBe(2000);
+    expect(parseSquares("20.5")).toBe(2050);
   });
 });

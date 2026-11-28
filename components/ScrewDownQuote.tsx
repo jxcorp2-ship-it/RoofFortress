@@ -13,6 +13,8 @@ import {
   areaFromSquares,
   clampArea,
   formatUSD,
+  parseArea,
+  parseSquares,
   quote,
   squaresFromArea,
   type QuoteInput,
@@ -65,7 +67,7 @@ export function ScrewDownQuote({ status, guarantee }: Props) {
   function typedArea(v: string) {
     setAreaText(v);
     const n = Number(v);
-    if (v && Number.isFinite(n)) {
+    if (v.trim() && Number.isFinite(n)) {
       const a = clampArea(n);
       setArea(a);
       setSqText(String(squaresFromArea(a)));
@@ -73,9 +75,9 @@ export function ScrewDownQuote({ status, guarantee }: Props) {
   }
   function typedSquares(v: string) {
     setSqText(v);
-    const n = Number(v);
-    if (v && Number.isFinite(n)) {
-      const a = clampArea(areaFromSquares(n));
+    // Sync sq ft only while the typed value is in range; blur clamps the rest.
+    const a = areaFromSquares(Number(v));
+    if (v.trim() && Number.isFinite(a) && a >= CFG.area.min && a <= CFG.area.max) {
       setArea(a);
       setAreaText(String(a));
     }
@@ -153,7 +155,7 @@ export function ScrewDownQuote({ status, guarantee }: Props) {
                 max={CFG.area.max}
                 value={areaText}
                 onChange={(e) => typedArea(e.target.value)}
-                onBlur={() => commit(clampArea(Number(areaText)))}
+                onBlur={() => commit(parseArea(areaText))}
               />
             </label>
             <label>
@@ -167,7 +169,7 @@ export function ScrewDownQuote({ status, guarantee }: Props) {
                 max={CFG.area.max / 100}
                 value={sqText}
                 onChange={(e) => typedSquares(e.target.value)}
-                onBlur={() => commit(clampArea(areaFromSquares(Number(sqText))))}
+                onBlur={() => commit(parseSquares(sqText))}
               />
             </label>
           </div>
