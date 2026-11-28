@@ -68,41 +68,64 @@ credentials.json, token.json  # Google OAuth (gitignored)
 
 ##Let me know before updating the github & vercel update, so changes are made in local host and does not interupt live website.
 
-## Site Speed Rules (rooffortress.com)
+## The Roof Fortress website (rooffortress.com)
 
-The site is plain static HTML (one file per page, CSS and JS inline), hosted on Vercel. **Target: Lighthouse 95+ on mobile.** Every change has to keep pages fast. Check these rules before adding images, scripts, fonts or sections.
+Lead-generation site for Roof Fortress, a roof rejuvenation business based in Verdi, NV. **Its job is to get people to book a free 25-point inspection or call (775) 303-1672.** Rebuilt in Next.js on 2026-11-27 (design: `docs/superpowers/specs/2026-11-27-nextjs-rebuild-design.md`).
 
-**Images**
-- Never ship an image much bigger than it's shown. Resize to at most 2× the displayed size (for example, a 42px logo needs a ~96px file), and keep content photos ≤1600px wide.
-- Use WebP (or AVIF) for photos and logos, around quality 70–80, with a PNG/JPEG fallback in `<picture>` only if it's really needed. Strip EXIF/GPS metadata. The file extension must match the real format (no PNG saved as `.jpg`).
-- Every `<img>` has `width` and `height` set to its real aspect ratio, so the layout doesn't shift while it loads.
-- Images above the fold (the header logo and the hero image): **no** `loading="lazy"`. Give the main hero image `fetchpriority="high"`. Everything below the fold gets `loading="lazy" decoding="async"`.
-- To replace an image in a way that reaches cached visitors, give it a new file name.
+### Content rules (the build fails on most of these)
 
-**Fonts**
-- Google Fonts: only Manrope and Inter, and only the weights the CSS actually uses. Keep `display=swap` and the two `preconnect` links. If weights get added, check that each one is used.
-- Better option once it's worth it: self-host the WOFF2 files in `Brand_assets/fonts/` and `<link rel="preload">` the one heading weight above the fold.
+- **Offers (owner, 2026-11-27):** Roof Rejuvenation (live), Metal Roof Screw-Down and Roof Coating (coming soon, two separate offers; coating targets homes first, commercial roofs in year 2). The Free 25-Point Inspection is the main way people get in touch. Maintenance plans are a supporting service.
+- **Not offered:** leak repair, algae/moss removal. Blog posts may mention leaks or moss as roof *symptoms*, never as a service.
+- **License:** being applied for (Nevada). While `LICENSED.active` is false (`content/config.ts`), business copy never says "licensed", "bonded" or "insured", and no license number shows. Coming-soon services stay coming soon until the license is issued. Flip `LICENSED` when it is: the footer and schema pick up the number.
+- **Warranty:** the 6-Year Warranty is for **rejuvenation only**, and it is **non-transferable** (terms §4).
+- **Confirmed claims:** "up to 80% less than a new roof", "pays for itself", "installed in 1 day", Certified Fresh Roof Dealer, GreenSoy™. Anything else (stats, savings figures, response times, "#1", reviews) needs the owner's OK first. Real reviews only, in `content/reviews.ts` (empty = section hidden).
+- **Service area:** Nevada only: Reno, Sparks, Verdi, Carson City, Incline Village, Lake Tahoe (Nevada side). Service-area business: never publish a street address. Hours Mon–Fri 7am–6pm (**never Saturday**).
+- **Pricing:** rejuvenation is $2.15/sq ft regular. Specials live in `OFFER_VALUES.rejuvenation.special` with a required `endsOn` date. **Honest-special rule:** the struck-through regular price is only allowed if jobs really sell at $2.15, so leave real gaps between specials. When `endsOn` passes, the site shows the regular price within 24h (price pages `revalidate = 86400`). Sliding-scale `tiers` are for the future quoting tool. Never put flat rejuvenation price ranges in copy: link to the rejuvenation page instead.
 
-**Scripts and third parties**
-- Load third-party scripts only on the page that needs them. Google Maps Places is only on `roof-health-report.html`, so keep it there and load it `async`. Never add it site-wide.
-- No new tracking or chat widgets, sliders or libraries without asking first. If one gets added, load it `defer` or after user interaction.
-- Inline `<script>` blocks go at the end of `<body>` (JSON-LD can stay in `<head>`).
+### Stack and commands
 
-**CSS and HTML**
-- Animate only `transform` and `opacity`. Never animate `width`, `height`, `top`/`left` or `box-shadow` on scroll (they repaint and shift the layout).
-- Don't add sections that duplicate content already on the page. Watch `index.html` (~120 KB) in particular, because it is the biggest page.
+Next.js 16 (App Router) + React 19 + TypeScript strict + Tailwind v4, Vitest, Resend, @vercel/analytics. Node is at `~/.local/node/bin`, so prefix commands with `export PATH=~/.local/node/bin:~/.local/bin:$PATH`.
 
-**Caching (Vercel)**
-- If a `vercel.json` is added, cache `Brand_assets/` for a long time (for example `Cache-Control: public, max-age=604800, stale-while-revalidate=2592000`). HTML stays at Vercel's default so updates show up right away.
+```bash
+npm run dev            # localhost:3000
+npm test               # unit tests (content rules, pricing, leads, schema, redirects)
+npm run build          # must finish with zero errors
+npm run check:output   # after build: scans every page for banned copy, old links, one <h1>
+npm run lint && npm run typecheck
+```
 
-**Before you call a speed change done**
-- Run it on localhost and check DevTools → Network (total KB and request count, cache disabled) and Lighthouse mobile, before and after. Write the before/after numbers in the commit message.
+### Where things live
 
-**Known issues (found 2026-11-27, not fixed yet)**
-- `Brand_assets/logo.png` is 1000×1000 and 957 KB, yet it's displayed at 24–44px on every page. It needs a ~96px WebP (a few KB).
-- `Brand_assets/before-after.jpg` is really a 940×940 PNG at 1.7 MB, while the tag says 800×600. It needs converting to WebP/JPEG at the right size, with `width`/`height` set to the real ratio.
-- The second `nav-logo-img` in `index.html` (around line 1954) has `loading="lazy"`. Check that it's below the fold. If it's in the header, remove the attribute.
-- Google Fonts loads Manrope 400–800 and Inter 400–600. Remove any weights the CSS doesn't use.
+- `content/`: **all copy and business facts.** `site.ts` (phone, area, hours), `config.ts` (license, prices, specials), `services.ts`, `faqs.ts`, `home.ts`, `postBodies.ts` (blog), `legal.ts`, `redirects.ts`. `validate.ts` holds the build-time rules.
+- `app/`: pages. `app/api/quote/route.ts` is the only server code (lead form).
+- `lib/`: `leads.ts` (`deliverLead()`: the one place leads leave the site), `pricing.ts`, `jsonld.ts`, `seo.ts`, `report.ts`.
+- `content/report/roof-health-report.html`: the internal printable inspector tool, served at `/roof-health-report` (noindex, unlinked).
+- `scripts/`: `prep-images.mjs` (brand images → `public/`), `check-output.mjs`, and the one-time blog port scripts.
+
+### How to add a service or blog post
+
+- **Service:** add an object to `content/services.ts` (`status: "coming-soon"` until it books). The page, nav, footer, sitemap and schema update automatically. To launch, set `status: "live"`.
+- **Blog post:** add an object to `content/postBodies.ts` (blocks: p, h2, h3, ul, ol, table, callout; inline html only `<a>`, `<strong>`, `<em>`; internal links start with `/`). Meta title ≤ 60 characters, description 120–160.
+- Never rename a live URL. If you must, add a redirect in `content/redirects.ts`.
+
+### Leads
+
+- Every form (inspection, quiz, coming-soon "notify me") posts to `/api/quote`, with a honeypot, a 3-second minimum fill time and 5 per 10 min per IP. It never shows success unless the lead was delivered.
+- `deliverLead()` emails `CONTACT_EMAIL` via Resend, with the lead as JSON for a future CRM (the owner plans a custom CRM / sliding-scale quoting tool; point `deliverLead()` at it, nothing else changes). Optional Twilio SMS alert.
+- Local dev without `RESEND_API_KEY`: leads save to `.tmp/leads/*.json`. Production without keys returns an error with the phone number.
+- Env vars: see `.env.example` (`CONTACT_EMAIL`, `RESEND_API_KEY`, `RESEND_FROM`, `TWILIO_*`, `NEXT_PUBLIC_GOOGLE_MAPS_KEY`).
+
+### Site speed rules (target: Lighthouse 95+ on mobile)
+
+- Images: `next/image` with real width/height; `images.qualities: [60]`; keep photos ≤ 1600px wide. Only the home hero image is `preload`; nothing else gets `priority`/`preload`/`loading="eager"`. The header logo is a plain `<img src="/logo-96.webp" fetchPriority="low">`.
+- Brand images are generated by `node scripts/prep-images.mjs` from `Brand_assets/` (never link to `Brand_assets/` directly: the 957 KB logo and 1.7 MB photo live there). To replace a cached image fast, give it a new file name (public files cache 7 days).
+- Fonts via `next/font` (Manrope 600–800, Inter 400–600, self-hosted). Add a weight only if the CSS uses it.
+- Keep client JS small: only `LeadForm` and `RoofAgeQuiz` are client components; the mobile menu is a `<details>` with no JS. No new third-party scripts, widgets or trackers without asking. Google Maps loads only on the roof health report.
+- Animate only `transform`/`opacity`.
+
+### Deploy
+
+Vercel, domain `www.rooffortress.com`. **Ask the owner before pushing to GitHub or deploying.** Branches get preview URLs. `main` is production. Before production: set `CONTACT_EMAIL` and `RESEND_API_KEY` in Vercel (and verify the domain in Resend for `RESEND_FROM`), test the form on the preview, and check that old `.html` URLs redirect.
 
 ## Bottom Line
 
