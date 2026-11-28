@@ -24,7 +24,7 @@ const STEPS: Step[] = [
     hint: "Choose the one that best matches your roof.",
     options: [
       { value: "asphalt", label: "Asphalt shingles", hint: "Standard 3-tab or architectural shingles" },
-      { value: "metal", label: "Metal", hint: "Screw-down and coating services are coming soon" },
+      { value: "metal", label: "Metal", hint: "Our screw-down service is coming soon" },
       { value: "other", label: "Other", hint: "Tile, slate, flat / TPO, or not sure" },
     ],
   },

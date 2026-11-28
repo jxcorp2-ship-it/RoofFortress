@@ -10,7 +10,7 @@ export const revalidate = 86400;
 export const metadata = pageMetadata({
   title: "Roof Rejuvenation, Inspection & Coating Services | Roof Fortress",
   description:
-    "Roof rejuvenation with a 6-year warranty, free 25-point inspections and maintenance plans in Reno and Carson City. Screw-down and coating coming soon.",
+    "Rejuvenation with a 6-year warranty, free 25-point inspections and maintenance plans in Reno and Carson City. Screw-down and commercial coating coming soon.",
   path: "/services",
 });
 

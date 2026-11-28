@@ -16,7 +16,7 @@ export const faqs: FAQ[] = [
   },
   {
     q: "How is rejuvenation different from a roof coating?",
-    a: "A coating sits on top of the roof as a protective layer, and it's a separate service we're adding for metal and low-slope roofs. GreenSoy™ rejuvenation is for asphalt shingles: it soaks into the shingle and replaces the oils asphalt loses over time, treating the cause of aging rather than covering it up.",
+    a: "A coating sits on top of the roof as a protective layer, and it's a separate service we're planning for commercial buildings, with a waitlist open now. GreenSoy™ rejuvenation is for asphalt shingles: it soaks into the shingle and replaces the oils asphalt loses over time, treating the cause of aging rather than covering it up.",
   },
   {
     q: "Does it affect my homeowner's insurance or warranty?",

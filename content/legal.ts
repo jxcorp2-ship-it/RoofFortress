@@ -100,7 +100,7 @@ export const terms: LegalDoc = {
     {
       title: "2. Services",
       paras: [
-        "Roof Fortress provides residential roof rejuvenation, free roof inspections and roof maintenance plans in Northern Nevada. Metal roof screw-down and roof coating services, including for commercial roofs, are planned and will be offered once available. Descriptions of services on this Site are for information. Actual scope, pricing and eligibility are set on site after a free inspection.",
+        "Roof Fortress provides residential roof rejuvenation, free roof inspections and roof maintenance plans in Northern Nevada. Metal roof screw-down and commercial roof coating services are planned and will be offered once available. Descriptions of services on this Site are for information. Actual scope, pricing and eligibility are set on site after a free inspection.",
       ],
     },
     {
