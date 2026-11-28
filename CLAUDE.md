@@ -68,6 +68,67 @@ credentials.json, token.json  # Google OAuth (gitignored)
 
 ##Let me know before updating the github & vercel update, so changes are made in local host and does not interupt live website.
 
+## The Roof Fortress website (rooffortress.com)
+
+Lead-generation site for Roof Fortress, a roof rejuvenation business based in Verdi, NV. **Its job is to get people to book a free 25-point inspection or call (775) 303-1672.** Rebuilt in Next.js on 2026-11-27 (design: `docs/superpowers/specs/2026-11-27-nextjs-rebuild-design.md`).
+
+### Content rules (the build fails on most of these)
+
+- **Offers (owner, 2026-11-27):** Roof Rejuvenation (live), Metal Roof Screw-Down (coming soon, from $1.25/sq ft, `OFFER_VALUES.screwDown`) and Commercial Roof Coating (year 2, waitlist plus free roof survey, `audience: "commercial"`, no price). Coating has no warranty, guarantee or performance claims until the manufacturer certification is in (`COATING.certified` in `content/config.ts`; validation bans guarantee/warranty-years copy while false). The Free 25-Point Inspection is the main way people get in touch. Maintenance plans are a supporting service.
+- **Not offered:** leak repair, algae/moss removal. Blog posts may mention leaks or moss as roof *symptoms*, never as a service.
+- **License:** being applied for (Nevada). While `LICENSED.active` is false (`content/config.ts`), business copy never says "licensed", "bonded" or "insured", and no license number shows. Coming-soon services stay coming soon until the license is issued. Coating work needs the license (owner, 2026-11-28). Flip `LICENSED` when it is: the footer and schema pick up the number.
+- **Warranty:** the 6-Year Warranty is for **rejuvenation only**, and it is **transferable**: it stays with the home (terms §4; owner, 2026-11-28). The rejuvenation product is Fresh Roof / GreenSoy™ by Fresh Brands (Ames, Iowa).
+- **Confirmed claims:** "up to 80% less than a new roof", "pays for itself", "installed in 1 day", Certified Fresh Roof Dealer, GreenSoy™. Anything else (stats, savings figures, response times, "#1", reviews) needs the owner's OK first. Real reviews only, in `content/reviews.ts` (empty = section hidden).
+- **Service area (owner, confirmed again 2026-11-28):** Nevada only: Reno, Sparks, Verdi, Carson City, Incline Village, Lake Tahoe (Nevada side). Service-area business: never publish a street address. Hours Mon–Fri 7am–6pm (**never Saturday**).
+- **Pricing:** rejuvenation is $2.15/sq ft regular. Specials live in `OFFER_VALUES.rejuvenation.special` with a required `endsOn` date. **Honest-special rule:** the struck-through regular price is only allowed if jobs really sell at $2.15, so leave real gaps between specials. When `endsOn` passes, the site shows the regular price within 24h (price pages `revalidate = 86400`). Sliding-scale `tiers` are for the future quoting tool. Never put flat rejuvenation price ranges in copy: link to the rejuvenation page instead.
+- **Offer pages (Hormozi-style, design `docs/superpowers/specs/2026-11-28-hormozi-offer-pages-design.md`):** the three offers render through `components/OfferPage.tsx` from an `offer` block (`OfferBlock`) in `content/services.ts`. Section order: hero (with quick form), proof, problems, included, guarantee, why-now, photos, faq, book. Coming-soon offers are a waitlist: the guarantee is prefixed "When we launch:". Photos are captioned "Example GreenSoy™ result" unless `image.ownJob` is set. Screw-down shows "from $1.25/sq ft" (`OFFER_VALUES.screwDown`, confirm after timing the first jobs).
+- **Offer rules (enforced in `content/validate.ts`, the build fails):** every offer service needs an offer block; invented scarcity ("only N spots", "today only", "act now", "limited time") is banned; urgency must be real (specials need `endsOn`; screw-down urgency has no invented timeline); coating guarantee or warranty-years copy is banned while `COATING.certified` is false.
+
+### Stack and commands
+
+Next.js 16 (App Router) + React 19 + TypeScript strict + Tailwind v4, Vitest, Resend, @vercel/analytics. Node is at `~/.local/node/bin`, so prefix commands with `export PATH=~/.local/node/bin:~/.local/bin:$PATH`.
+
+```bash
+npm run dev            # localhost:3000
+npm test               # unit tests (content rules, pricing, leads, schema, redirects)
+npm run build          # must finish with zero errors
+npm run check:output   # after build: scans every page for banned copy, old links, one <h1>
+npm run lint && npm run typecheck
+```
+
+### Where things live
+
+- `content/`: **all copy and business facts.** `site.ts` (phone, area, hours), `config.ts` (license, prices, specials), `services.ts`, `faqs.ts`, `home.ts`, `postBodies.ts` (blog), `legal.ts`, `redirects.ts`. `validate.ts` holds the build-time rules.
+- `app/`: pages. `app/api/quote/route.ts` is the only server code (lead form).
+- `lib/`: `leads.ts` (`deliverLead()`: the one place leads leave the site), `pricing.ts`, `jsonld.ts`, `seo.ts`, `report.ts`.
+- `content/report/roof-health-report.html`: the internal printable inspector tool, served at `/roof-health-report` (noindex, unlinked).
+- `scripts/`: `prep-images.mjs` (brand images → `public/`), `check-output.mjs`, and the one-time blog port scripts.
+
+### How to add a service or blog post
+
+- **Service:** add an object to `content/services.ts` (`status: "coming-soon"` until it books). The page, nav, footer, sitemap and schema update automatically. To launch, set `status: "live"`.
+- **Blog post:** add an object to `content/postBodies.ts` (blocks: p, h2, h3, ul, ol, table, callout; inline html only `<a>`, `<strong>`, `<em>`; internal links start with `/`). Meta title ≤ 60 characters, description 120–160.
+- Never rename a live URL. If you must, add a redirect in `content/redirects.ts`.
+
+### Leads
+
+- Every form (inspection, quiz, coming-soon "notify me") posts to `/api/quote`, with a honeypot, a 3-second minimum fill time and 5 per 10 min per IP. It never shows success unless the lead was delivered.
+- `deliverLead()` emails `CONTACT_EMAIL` via Resend, with the lead as JSON for a future CRM (the owner plans a custom CRM / sliding-scale quoting tool; point `deliverLead()` at it, nothing else changes). Optional Twilio SMS alert.
+- Local dev without `RESEND_API_KEY`: leads save to `.tmp/leads/*.json`. Production without keys returns an error with the phone number.
+- Env vars: see `.env.example` (`CONTACT_EMAIL`, `RESEND_API_KEY`, `RESEND_FROM`, `TWILIO_*`, `NEXT_PUBLIC_GOOGLE_MAPS_KEY`).
+
+### Site speed rules (target: Lighthouse 95+ on mobile)
+
+- Images: `next/image` with real width/height; `images.qualities: [60]`; keep photos ≤ 1600px wide. Only the home hero image is `preload`; nothing else gets `priority`/`preload`/`loading="eager"`. The header logo is a plain `<img src="/logo-96.webp" fetchPriority="low">`.
+- Brand images are generated by `node scripts/prep-images.mjs` from `Brand_assets/` (never link to `Brand_assets/` directly: the 957 KB logo and 1.7 MB photo live there). To replace a cached image fast, give it a new file name (public files cache 7 days).
+- Fonts via `next/font` (Manrope 600–800, Inter 400–600, self-hosted). Add a weight only if the CSS uses it.
+- Keep client JS small: only `LeadForm` and `RoofAgeQuiz` are client components; the mobile menu is a `<details>` with no JS. No new third-party scripts, widgets or trackers without asking. Google Maps loads only on the roof health report.
+- Animate only `transform`/`opacity`.
+
+### Deploy
+
+Vercel, domain `www.rooffortress.com`. **Ask the owner before pushing to GitHub or deploying.** Branches get preview URLs. `main` is production. Before production: set `CONTACT_EMAIL` and `RESEND_API_KEY` in Vercel (and verify the domain in Resend for `RESEND_FROM`), test the form on the preview, and check that old `.html` URLs redirect.
+
 ## Bottom Line
 
 You sit between what I want (workflows) and what actually gets done (tools). Your job is to read instructions, make smart decisions, call the right tools, recover from errors, and keep improving the system as you go.
