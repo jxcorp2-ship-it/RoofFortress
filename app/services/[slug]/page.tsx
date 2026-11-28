@@ -44,9 +44,9 @@ export default async function ServicePage({ params }: Props) {
           <p className="mt-6 inline-block rounded-md bg-earth px-3 py-1.5 text-sm font-semibold text-white">Coming soon: not booking yet</p>
         ) : (
           <>
-            {s.pricing === "rejuvenation" && (
+            {s.pricing && (
               <div className="mt-6">
-                <PriceTag tone="dark" />
+                <PriceTag offer={s.pricing} tone="dark" />
               </div>
             )}
             <div className="mt-8 flex flex-wrap gap-3">

@@ -3,11 +3,11 @@ import { validateContent, type ContentInput } from "@/content/validate";
 import { services } from "@/content/services";
 import { faqs } from "@/content/faqs";
 import { site } from "@/content/site";
-import { LICENSED, OFFER_VALUES } from "@/content/config";
-import type { Service } from "@/content/types";
+import { COATING, LICENSED, OFFER_VALUES } from "@/content/config";
+import type { OfferBlock, Service } from "@/content/types";
 
 function real(): ContentInput {
-  return { services, faqs, site, licensed: LICENSED, offerValues: OFFER_VALUES };
+  return { services, faqs, site, licensed: LICENSED, offerValues: OFFER_VALUES, coating: COATING };
 }
 
 function withService(slug: string, patch: Partial<Service>): ContentInput {
@@ -80,5 +80,42 @@ describe("validateContent", () => {
 
   test("hours are Monday to Friday", () => {
     expect(site.hours).toBe("Mo-Fr 07:00-18:00");
+  });
+
+  describe("offer rules", () => {
+    const offerOf = (slug: string) => real().services.find((x) => x.slug === slug)!.offer!;
+    const withOffer = (slug: string, patch: Partial<OfferBlock>) =>
+      withService(slug, { offer: { ...offerOf(slug), ...patch } });
+
+    test("guarantee on roof-coating while uncertified is rejected", () => {
+      const errors = validateContent(withOffer("roof-coating", { guarantee: { title: "Guarantee", text: "We fix leaks free." } }));
+      expect(errors.join("\n")).toMatch(/certified/);
+    });
+
+    test("a warranty-years claim in roof-coating while uncertified is rejected", () => {
+      const errors = validateContent(withOffer("roof-coating", { nextStep: "Includes a 20-year warranty." }));
+      expect(errors.join("\n")).toMatch(/certified/);
+    });
+
+    test("scarcity wording in any offer is rejected", () => {
+      const errors = validateContent(withOffer("roof-rejuvenation", { urgency: "Only 3 spots left this month." }));
+      expect(errors.join("\n")).toMatch(/scarcity/);
+    });
+
+    test("an offer service without an offer block is rejected", () => {
+      const errors = validateContent(withService("roof-rejuvenation", { offer: undefined }));
+      expect(errors.join("\n")).toMatch(/offer/);
+    });
+
+    test("coming-soon screw-down with from-pricing is allowed", () => {
+      const input = withService("metal-roof-screw-down", { pricing: "screwDown" });
+      expect(input.services.find((x) => x.slug === "metal-roof-screw-down")!.status).toBe("coming-soon");
+      expect(validateContent(input)).toEqual([]);
+    });
+
+    test("coming-soon with non-from pricing is rejected", () => {
+      const errors = validateContent(withService("metal-roof-screw-down", { pricing: "rejuvenation" }));
+      expect(errors.join("\n")).toMatch(/coming-soon/);
+    });
   });
 });

@@ -34,7 +34,7 @@ describe("currentPrice", () => {
   });
 
   test("currentPrice uses the real config", () => {
-    expect(currentPrice(new Date("2030-01-01T12:00:00-08:00")).price).toBe(2.15);
+    expect(currentPrice("rejuvenation", new Date("2030-01-01T12:00:00-08:00")).price).toBe(2.15);
   });
 });
 
@@ -49,5 +49,15 @@ describe("isStale (client guard for pages built before a special ended)", () => 
     const { isStale } = await import("@/lib/pricing");
     const built = priceFor(pricing, new Date("2027-02-01T12:00:00-08:00"));
     expect(isStale(built, pricing, new Date("2027-02-28T22:00:00-08:00"))).toBe(false);
+  });
+});
+
+describe("currentPrice keys", () => {
+  test("screwDown is a plain from price and ignores rejuvenation's special", () => {
+    const now = new Date("2026-12-01T12:00:00-08:00");
+    expect(currentPrice("rejuvenation", now).onSpecial).toBe(true);
+    const p = currentPrice("screwDown", now);
+    expect(p.price).toBe(1.25);
+    expect(p.onSpecial).toBe(false);
   });
 });

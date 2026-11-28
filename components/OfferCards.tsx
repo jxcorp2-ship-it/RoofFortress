@@ -16,9 +16,9 @@ export function OfferCards() {
             </p>
             <h3 className="mt-2 text-xl font-extrabold">{s.name}</h3>
             <p className="mt-2 flex-1 text-muted">{s.summary}</p>
-            {s.pricing === "rejuvenation" && (
+            {s.pricing && (
               <div className="mt-4">
-                <PriceTag />
+                <PriceTag offer={s.pricing} />
               </div>
             )}
             <Link href={`/services/${s.slug}`} className={`btn mt-5 ${soon ? "btn-outline" : "btn-dark"}`}>

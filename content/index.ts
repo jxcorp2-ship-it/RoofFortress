@@ -2,7 +2,7 @@
 import { services } from "./services";
 import { faqs } from "./faqs";
 import { site } from "./site";
-import { LICENSED, OFFER_VALUES } from "./config";
+import { COATING, LICENSED, OFFER_VALUES } from "./config";
 import { validateContent, validatePosts } from "./validate";
 import { posts } from "./posts";
 import type { Service } from "./types";
@@ -11,7 +11,7 @@ export { services, faqs, site, posts };
 export * from "./types";
 
 const errors = [
-  ...validateContent({ services, faqs, site, licensed: LICENSED, offerValues: OFFER_VALUES }),
+  ...validateContent({ services, faqs, site, licensed: LICENSED, offerValues: OFFER_VALUES, coating: COATING }),
   ...validatePosts(posts),
 ];
 if (errors.length) throw new Error("Content validation failed:\n  - " + errors.join("\n  - "));

@@ -4,7 +4,7 @@
  */
 import type { FAQ, Service } from "./types";
 import type { Site } from "./site";
-import type { RejuvenationPricing } from "./config";
+import type { COATING, OfferPricing } from "./config";
 import type { Post } from "./posts";
 
 export type ContentInput = {
@@ -12,7 +12,8 @@ export type ContentInput = {
   faqs: FAQ[];
   site: Site;
   licensed: { active: boolean; licenseNumber: string | null };
-  offerValues: { rejuvenation: RejuvenationPricing };
+  offerValues: { rejuvenation: OfferPricing; screwDown: OfferPricing };
+  coating: typeof COATING;
 };
 
 const ALWAYS_BANNED: [RegExp, string][] = [
@@ -26,7 +27,10 @@ const ALWAYS_BANNED: [RegExp, string][] = [
 ];
 const LICENSE_WORDS = /\b(licensed|bonded|insured)\b/i;
 const WARRANTY_WORDS = /6-year warranty/i;
+const SCARCITY = /\bonly \d+ (spots|slots)\b|\btoday only\b|\bact now\b|\blimited time\b/i;
+const WARRANTY_YEARS = /\b\d+\s*-?\s*(year|yr)s?\b.*warrant/i;
 const REJUVENATION = "roof-rejuvenation";
+const COATING_SLUG = "roof-coating";
 
 /** Every string inside a value, with a dotted path for error messages. */
 function strings(value: unknown, path: string): [string, string][] {
@@ -42,7 +46,7 @@ function isDate(s: string): boolean {
 
 export function validateContent(input: ContentInput): string[] {
   const errors: string[] = [];
-  const { services, faqs, site, licensed, offerValues } = input;
+  const { services, faqs, site, licensed, offerValues, coating } = input;
 
   const all: [string, string][] = [
     ...services.flatMap((s) => strings(s, `services.${s.slug}`)),
@@ -70,7 +74,23 @@ export function validateContent(input: ContentInput): string[] {
         if (WARRANTY_WORDS.test(text)) errors.push(`${path}: mentions the 6-Year Warranty outside rejuvenation`);
       }
     }
-    if (s.status === "coming-soon" && s.pricing) errors.push(`services.${s.slug}: coming-soon services can't show pricing`);
+    if (s.status === "coming-soon" && s.pricing && !offerValues[s.pricing].from) {
+      errors.push(`services.${s.slug}: coming-soon services can only show a "from" price`);
+    }
+
+    if (s.kind === "offer" && !s.offer) errors.push(`services.${s.slug}.offer: offer services need an offer block`);
+    if (s.offer) {
+      const offerStrings = strings(s.offer, `services.${s.slug}.offer`);
+      for (const [path, text] of offerStrings) {
+        if (SCARCITY.test(text)) errors.push(`${path}: scarcity wording has no basis`);
+        if (s.slug === COATING_SLUG && !coating.certified && WARRANTY_YEARS.test(text)) {
+          errors.push(`${path}: warranty years need COATING.certified`);
+        }
+      }
+      if (s.slug === COATING_SLUG && !coating.certified && s.offer.guarantee) {
+        errors.push(`services.${s.slug}.offer.guarantee: roof coating needs COATING.certified before it can carry a guarantee`);
+      }
+    }
   }
 
   const special = offerValues.rejuvenation.special;

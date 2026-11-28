@@ -18,13 +18,28 @@ export type RejuvenationPricing = {
   tiers: { minSqFt: number; price: number }[];
 };
 
-export const OFFER_VALUES: { rejuvenation: RejuvenationPricing } = {
+export type OfferPricing = RejuvenationPricing & {
+  /** Show as "From $X". Required for coming-soon services that show a price. */
+  from?: boolean;
+};
+
+/** Roof coating needs the manufacturer's certification before any guarantee or warranty copy. */
+export const COATING = { certified: false, warrantyYears: null as number | null }; // TODO(owner): flip once certified
+
+export const OFFER_VALUES: { rejuvenation: OfferPricing; screwDown: OfferPricing } = {
   rejuvenation: {
     unit: "sq ft",
     regular: 2.15,
     // A struck-through regular price is only honest if jobs really sell at $2.15.
     // Every special needs a real end date, with gaps between specials.
     special: { price: 1.75, label: "Winter special", endsOn: "2027-02-28" }, // TODO(owner): real label + end date
+    tiers: [],
+  },
+  screwDown: {
+    unit: "sq ft",
+    regular: 1.25,
+    from: true,
+    special: null,
     tiers: [],
   },
 };

@@ -35,6 +35,10 @@ describe("serviceSchema", () => {
     expect(s.offers.priceSpecification).toMatchObject({ unitText: "sq ft", price: currentPrice().price, priceCurrency: "USD" });
   });
 
+  test("coming-soon screw-down has no offer", () => {
+    expect(serviceSchema(getService("metal-roof-screw-down")!)).not.toHaveProperty("offers");
+  });
+
   test("coming-soon services have no offer", () => {
     expect(serviceSchema(getService("roof-coating")!)).not.toHaveProperty("offers");
   });

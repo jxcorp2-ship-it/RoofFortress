@@ -33,8 +33,22 @@ export type Service = {
   image?: Img;
   /** Only roof-rejuvenation may carry a warranty. */
   warranty?: string;
-  /** Which price block this service shows. Never on coming-soon services. */
-  pricing?: "rejuvenation";
+  /** Which price block this service shows. Coming-soon services may only use a "from" price. */
+  pricing?: "rejuvenation" | "screwDown";
+  /** Hormozi-style offer content. Required when kind is "offer". */
+  offer?: OfferBlock;
+};
+
+export type OfferBlock = {
+  dreamOutcome: string;
+  nextStep: string;
+  proof: string[];
+  obstacles: { problem: string; solution: string }[];
+  stack: { item: string; detail?: string }[];
+  bonuses: { item: string; detail?: string }[];
+  guarantee?: { title: string; text: string };
+  urgency?: string;
+  heroField: { name: "roofSize" | "buildingType"; label: string; options: string[] };
 };
 
 export type Review = { name: string; town: string; text: string; rating: number };
