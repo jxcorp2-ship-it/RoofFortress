@@ -95,27 +95,36 @@ describe("offer pages", () => {
     expect(text(h)).not.toContain("When we launch");
   });
 
-  test("screw-down has the quote tool between included and guarantee", () => {
+  test("screw-down has the estimator right above the FAQ", () => {
     const h = html("metal-roof-screw-down");
-    const order = ["hero", "proof", "problems", "included", "quote", "guarantee", "why-now", "faq", "book"];
+    const order = ["hero", "proof", "problems", "included", "guarantee", "why-now", "quote", "faq", "book"];
     const at = order.map((id) => h.indexOf(`id="${id}"`));
     expect(at.every((i) => i >= 0)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
   });
 
-  test("the quote tool renders the default range and a waitlist CTA", () => {
+  test("the estimator renders the default estimate, SEO heading and fine print", () => {
     const h = html("metal-roof-screw-down");
-    const start = h.indexOf(`id="quote"`);
-    const quote = h.slice(start, h.indexOf(`id="guarantee"`));
-    expect(quote).toContain("$4,280");
-    expect(quote).toContain("$4,730");
-    expect(quote).toContain("Save this estimate &amp; join the waitlist");
-    expect(h).not.toContain("Lock In");
-    expect(quote).toContain("When we launch");
-    expect(quote).toContain("New #12 self-sealing EPDM-washer screws");
+    const quote = h.slice(h.indexOf(`id="quote"`), h.indexOf(`id="faq"`));
+    const t = text(quote);
+    expect(t).toContain("Metal Roof Screw-Down Cost Estimator — Reno, Carson City &amp; Lake Tahoe (NV)");
+    expect(t).toContain("$2.25");
+    expect(t).toContain("17.5 squares");
+    expect(t).toContain("$3,623 – $4,253");
+    expect(t).toContain("Get My Exact Quote");
+    expect(t).toContain(
+      "Estimate only. Final price confirmed after on-site inspection. Includes labor and replacement fasteners; excludes panel replacement, flashing repair, and sealant work.",
+    );
     expect(quote).toContain('aria-live="polite"');
-    expect(quote).toContain('id="sd-breakdown"');
-    expect(quote).toContain('aria-valuetext="2,000 square feet"');
+    expect(quote).toContain('aria-valuetext="1,750 square feet"');
+    expect(quote).toContain('type="range"');
+    // No market benchmark, no hourly rates.
+    expect(t).not.toMatch(/75%|market|per hour|hourly|\/hr/i);
+    expect(h).not.toContain("Lock In");
+  });
+
+  test("the screw-down page keeps a single H1", () => {
+    expect(html("metal-roof-screw-down").match(/<h1[\s>]/g)).toHaveLength(1);
   });
 
   test("rejuvenation has no quote tool", () => {

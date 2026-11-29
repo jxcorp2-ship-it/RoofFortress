@@ -1,6 +1,6 @@
 import { site } from "@/content/site";
 import type { Lead } from "./leads";
-import { formatUSD } from "./screwDownQuote";
+import { formatUSD } from "./screwDownEstimate";
 
 /**
  * Optional SMS alert via Twilio's REST API (no SDK). Never throws: if Twilio isn't
