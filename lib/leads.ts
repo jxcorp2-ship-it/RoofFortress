@@ -45,7 +45,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const FIELD_MAX = 200;
 const OPTIONAL = ["lastName", "email", "address", "roofType", "roofAge", "preferredDate", "preferredTime", "interest", "roofSize", "buildingType"] as const;
 
-export const ESTIMATE_KEYS = ["area", "squares", "pitch", "height", "fastener", "boots", "ridge", "stitch", "screws", "low", "high", "perSqFt", "minimumApplied"] as const;
+export const ESTIMATE_KEYS = ["sqFt", "squares", "pitch", "height", "rate", "estimate", "low", "high", "minimumApplied"] as const;
 const NEVADA_ZIP = /^89\d{3}$/;
 
 function str(v: FormDataEntryValue | null, max = FIELD_MAX): string {

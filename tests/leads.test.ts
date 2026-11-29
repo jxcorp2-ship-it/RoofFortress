@@ -87,23 +87,31 @@ describe("estimate leads", () => {
     phone: "775-555-0142",
     zip: "89523",
     source: "/tools/screw-down-quote",
-    "estimate.area": "2000",
-    "estimate.low": "4280",
-    "estimate.high": "4730",
+    "estimate.sqFt": "1750",
+    "estimate.pitch": "standard",
+    "estimate.height": "single",
+    "estimate.rate": "2.25",
+    "estimate.estimate": "3938",
+    "estimate.low": "3623",
+    "estimate.high": "4253",
   };
 
   test("parses an estimate lead and keeps whitelisted fields and zip", () => {
     const r = parseLead(fd(est));
     expect(r.ok).toBe(true);
     if (r.ok) {
-      expect(r.lead.estimate?.low).toBe("4280");
+      expect(r.lead.estimate).toMatchObject({ sqFt: "1750", pitch: "standard", height: "single", rate: "2.25", estimate: "3938", low: "3623" });
       expect(r.lead.zip).toBe("89523");
     }
   });
 
   test("drops unknown estimate keys", () => {
-    const r = parseLead(fd({ ...est, "estimate.evil": "x" }));
-    expect(r.ok && r.lead.estimate).not.toHaveProperty("evil");
+    const r = parseLead(fd({ ...est, "estimate.evil": "x", "estimate.area": "2000" }));
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.lead.estimate).not.toHaveProperty("evil");
+      expect(r.lead.estimate).not.toHaveProperty("area");
+    }
   });
 
   test("rejects a non-Nevada zip", () => {
@@ -118,7 +126,7 @@ describe("estimate leads", () => {
 
   test("SMS body includes the formatted estimate range", () => {
     const r = parseLead(fd(est));
-    expect(r.ok && leadSmsBody(r.lead)).toContain("Estimate: $4,280–$4,730");
+    expect(r.ok && leadSmsBody(r.lead)).toContain("Estimate: $3,623–$4,253");
   });
 
   test("email lists estimate rows and zip", () => {

@@ -1,6 +1,6 @@
 /**
  * Pre-launch wording, driven by LAUNCH in config.ts. Kept apart from content/index.ts so client
- * components (LeadForm, RoofAgeQuiz, ScrewDownQuote) can import it without pulling in all content.
+ * components (LeadForm, RoofAgeQuiz, ScrewDownEstimator) can import it without pulling in all content.
  * Every CTA label that changes while pre-launch lives in `cta`: flip LAUNCH.preLaunch and they all switch back.
  */
 import { LAUNCH } from "./config";
@@ -72,8 +72,4 @@ export const cta = {
   thanksFull: pre
     ? `We'll call you to set a date in ${launchMonth}. Questions in the meantime? Call (775) 303-1672.`
     : "We'll call you to confirm your free inspection. If you need us sooner, call (775) 303-1672.",
-  /** Screw-down quote CTA once the service is live (coming soon it is always the waitlist label). */
-  quoteLive: pre
-    ? "Lock In This Reno Estimate / Reserve Free Roof Inspection"
-    : "Lock In This Reno Estimate / Schedule Free Roof Inspection",
 } as const;

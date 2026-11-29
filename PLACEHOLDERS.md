@@ -17,7 +17,6 @@
 | Screw-down price | `content/config.ts` → `OFFER_VALUES.screwDown` | "from $2.25/sq ft"; confirm after timing the first jobs |
 | Offer-page bonuses and urgency | `offer` blocks in `content/services.ts` | Bonuses, guarantees and why-now wording need owner review |
 | Offer headlines (dream outcomes) | `offer.dreamOutcome` in `content/services.ts`, e.g. rejuvenation "Add 6+ years to your roof…" | Owner to confirm |
-| Screw-down comparison badge | `PRICING_CONFIG.comparisonBadge` in `content/screwDownPricing.ts` | "Up to 75% less than full metal roof replacement ($18,000–$40,000+ in Reno)": owner to verify the claim, or set to `null` |
-| Screw-down quote rates | `PRICING_CONFIG` in `content/screwDownPricing.ts` | $2.25/sq ft base, $950 minimum, multipliers and add-ons are starting values; confirm after the first timed jobs |
-| Quote tool copy (owner review) | `components/ScrewDownQuote.tsx`, `components/OfferPage.tsx` | "Estimate only. The final price is confirmed after we see the roof." and the section intro "Move the controls to match your roof. The range updates as you go." |
+| Screw-down estimator rates | `PRICING` at the top of `lib/screwDownEstimate.ts` | $2.25/sq ft base, steep ×1.15, multi-story ×1.10, $1,250 minimum, range 92%–108%: starting values, confirm after the first timed jobs |
+| Estimator copy (owner review) | `components/OfferPage.tsx` (`id="quote"`) | The intro on why loose screws cause leaks (sun/cold movement backs screws out and cracks washers) |
 | Rejuvenation winter special | `OFFER_VALUES.rejuvenation.special` in `content/config.ts` | Resolved 2026-11-28: launch reservation deal. Reserve by Feb 28, 2027, lock $1.75/sq ft for a March–April 2027 job; no strike-through until real jobs sell at $2.15 |
