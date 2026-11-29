@@ -4,7 +4,7 @@
  */
 import type { FAQ, Service } from "./types";
 import type { Site } from "./site";
-import type { COATING, OfferPricing } from "./config";
+import type { COATING, LAUNCH, OfferPricing } from "./config";
 import type { Post } from "./posts";
 
 export type ContentInput = {
@@ -14,6 +14,9 @@ export type ContentInput = {
   licensed: { active: boolean; licenseNumber: string | null };
   offerValues: { rejuvenation: OfferPricing; screwDown: OfferPricing };
   coating: typeof COATING;
+  launch: typeof LAUNCH;
+  /** content/home.ts copy, scanned for pre-launch wording. */
+  home: Record<string, unknown>;
 };
 
 const ALWAYS_BANNED: [RegExp, string][] = [
@@ -32,6 +35,8 @@ const WARRANTY_YEARS = /\b\d+\s*-?\s*(year|yr)s?\b.*warrant/i;
 const COATING_PROMISE = /guarant|warrant/i;
 const REJUVENATION = "roof-rejuvenation";
 const COATING_SLUG = "roof-coating";
+/** Pre-launch: nothing can be done soon, so no copy may promise it. */
+const PRE_LAUNCH_BANNED = /\b(book now|we book|this week|today|same[- ]day|tomorrow)\b/i;
 
 /** Every string inside a value, with a dotted path for error messages. */
 function strings(value: unknown, path: string): [string, string][] {
@@ -47,7 +52,21 @@ function isDate(s: string): boolean {
 
 export function validateContent(input: ContentInput): string[] {
   const errors: string[] = [];
-  const { services, faqs, site, licensed, offerValues, coating } = input;
+  const { services, faqs, site, licensed, offerValues, coating, launch, home } = input;
+
+  if (!licensed.active && !launch.preLaunch) errors.push("LAUNCH.preLaunch: must stay true while LICENSED.active is false");
+  if (!isDate(launch.startsOn)) errors.push("LAUNCH.startsOn: needs a real YYYY-MM-DD date");
+  if (launch.preLaunch) {
+    const copy: [string, string][] = [
+      ...services.flatMap((s) => strings(s, `services.${s.slug}`)),
+      ...strings(faqs, "faqs"),
+      ...strings(home, "home"),
+    ];
+    for (const [path, text] of copy) {
+      const m = text.match(PRE_LAUNCH_BANNED);
+      if (m) errors.push(`${path}: "${m[0]}" while pre-launch (no work until ${launch.label})`);
+    }
+  }
 
   const all: [string, string][] = [
     ...services.flatMap((s) => strings(s, `services.${s.slug}`)),
@@ -102,6 +121,12 @@ export function validateContent(input: ContentInput): string[] {
     const special = pricing.special;
     if (!special) continue;
     if (!isDate(special.endsOn)) errors.push(`OFFER_VALUES.${key}.special.endsOn: needs a real YYYY-MM-DD end date`);
+    if (special.kind === "reservation" && !special.jobWindow) {
+      errors.push(`OFFER_VALUES.${key}.special.jobWindow: a reservation special needs the job window (e.g. "March–April 2027")`);
+    }
+    if (special.kind === "sale" && launch.preLaunch) {
+      errors.push(`OFFER_VALUES.${key}.special: a strike-through sale is not allowed while pre-launch (no jobs have sold at the regular price yet); use kind "reservation"`);
+    }
     if (special.price >= pricing.regular) errors.push(`OFFER_VALUES.${key}.special.price: must be below the regular price`);
     for (const s of services) {
       if (s.status === "coming-soon" && s.pricing === key) {

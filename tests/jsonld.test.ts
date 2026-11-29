@@ -35,6 +35,13 @@ describe("serviceSchema", () => {
     expect(s.offers.priceSpecification).toMatchObject({ unitText: "sq ft", price: currentPrice().price, priceCurrency: "USD" });
   });
 
+  test("rejuvenation reservation offer carries validThrough and the job window", () => {
+    const s = serviceSchema(getService("roof-rejuvenation")!) as { offers: Record<string, unknown> };
+    expect(s.offers.validThrough).toBe("2027-02-28");
+    expect(String(s.offers.description)).toContain("March–April 2027");
+    expect(s.offers.description).toBe("Launch reservation price; work scheduled March–April 2027");
+  });
+
   test("coming-soon screw-down has no offer", () => {
     expect(serviceSchema(getService("metal-roof-screw-down")!)).not.toHaveProperty("offers");
   });

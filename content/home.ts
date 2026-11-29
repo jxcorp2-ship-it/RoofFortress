@@ -1,4 +1,6 @@
 /** Home page copy. Ported from legacy/index.html (2026-11-27), unconfirmed figures removed. */
+import { cta } from "./launch";
+
 export const home = {
   metaTitle: "Roof Rejuvenation Reno, Carson City & Lake Tahoe | Roof Fortress",
   metaDescription:
@@ -44,7 +46,7 @@ export const home = {
   },
   contact: {
     eyebrow: "Free, no obligation",
-    title: "Schedule your free roof inspection",
+    title: cta.sectionTitle,
     intro: "Find out whether your roof qualifies for rejuvenation, and how much you could save compared with a full replacement.",
     points: [
       { title: "25-point inspection, free", detail: "A full photo report of your roof's condition, no strings attached." },

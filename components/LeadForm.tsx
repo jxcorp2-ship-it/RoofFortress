@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { OfferBlock } from "@/content/types";
+import { cta, earliestDate } from "@/content/launch";
 import { submitLead } from "./submitLead";
 
 type Props = {
@@ -130,8 +131,8 @@ export function LeadForm({ variant, interest, source, heroField }: Props) {
               </select>
             </label>
             <label>
-              <span className="field-label">Preferred date *</span>
-              <input className="field" name="preferredDate" type="date" required min={today()} />
+              <span className="field-label">{cta.dateLabel} *</span>
+              <input className="field" name="preferredDate" type="date" required min={earliestDate(today())} />
             </label>
             <label>
               <span className="field-label">Preferred time</span>
@@ -150,7 +151,7 @@ export function LeadForm({ variant, interest, source, heroField }: Props) {
       )}
 
       <button type="submit" className="btn btn-primary w-full sm:w-auto" disabled={busy} aria-busy={busy}>
-        {busy ? "Sending…" : notify ? "Join the waitlist" : "Get my free inspection"}
+        {busy ? "Sending…" : notify ? "Join the waitlist" : quick ? cta.quickSubmit : cta.fullSubmit}
       </button>
       {error && (
         <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-800">

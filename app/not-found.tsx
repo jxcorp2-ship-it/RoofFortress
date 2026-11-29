@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cta } from "@/content/launch";
 
 export default function NotFound() {
   return (
@@ -14,7 +15,7 @@ export default function NotFound() {
           Services
         </Link>
         <Link href="/#contact" className="btn btn-primary">
-          Book Free Inspection
+          {cta.button}
         </Link>
       </div>
     </main>

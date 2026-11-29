@@ -20,7 +20,17 @@ export function PriceTagView({ initial, offer, tone }: { initial: PriceNow; offe
       {p.from && <span className={muted}>From</span>}
       <span className="font-display text-3xl font-extrabold">{formatPrice(p.price)}</span>
       <span className={muted}>per {OFFER_VALUES[offer].unit}</span>
-      {p.onSpecial && (
+      {p.onSpecial && p.kind === "reservation" && (
+        <>
+          <span className={`w-full text-sm font-semibold ${tone === "dark" ? "text-brand" : "text-earth"}`}>
+            {p.label}: reserve by {formatEndDate(p.endsOn!)} and lock it in for your {p.jobWindow} job.
+          </span>
+          <span className={`w-full text-xs ${muted}`}>
+            {formatPrice(p.regular)} per {OFFER_VALUES[offer].unit} from launch.
+          </span>
+        </>
+      )}
+      {p.onSpecial && p.kind !== "reservation" && (
         <>
           <s className={muted} aria-label={`regular price ${formatPrice(p.regular)}`}>
             {formatPrice(p.regular)}

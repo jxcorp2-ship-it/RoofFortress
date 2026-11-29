@@ -52,7 +52,7 @@ describe("offer pages", () => {
     const h = html("metal-roof-screw-down");
     const t = text(h);
     expect(t).toContain("Join the waitlist");
-    expect(t).toContain("From $1.25");
+    expect(t).toContain("From $2.25");
     expect(t).not.toContain("Get my free inspection");
     expect(t).not.toMatch(/\bBook\b/);
     expect(t).toContain("When we launch");
@@ -63,7 +63,23 @@ describe("offer pages", () => {
     const t = text(html("roof-rejuvenation"));
     expect(t).toContain("re-treat it free");
     expect(t).toContain("transferable");
-    expect(t).toContain("Get my free inspection");
+  });
+
+  test("rejuvenation shows an honest launch reservation price with no strike-through", () => {
+    const h = html("roof-rejuvenation");
+    const t = text(h);
+    expect(t.toLowerCase()).toContain("reserve by feb 28, 2027");
+    expect(t).toContain("$2.15 per sq ft from launch");
+    expect(t).toContain("$1.75");
+    expect(h).not.toMatch(/<s[\s>]/);
+    expect(t).not.toMatch(/regular price/i);
+  });
+
+  test("rejuvenation reads as a March reservation while pre-launch", () => {
+    const t = text(html("roof-rejuvenation"));
+    expect(t).toContain("Reserve my free March inspection");
+    expect(t).not.toContain("Get my free inspection");
+    expect(t).toContain("We&#x27;ll take up to 10 roofs a week from March 2027.");
   });
 
   test("an unconfirmed photo is not presented as our job", () => {
@@ -77,6 +93,33 @@ describe("offer pages", () => {
     expect(h.toLowerCase()).not.toContain("warranty");
     expect(text(h)).toContain("Join the waitlist");
     expect(text(h)).not.toContain("When we launch");
+  });
+
+  test("screw-down has the quote tool between included and guarantee", () => {
+    const h = html("metal-roof-screw-down");
+    const order = ["hero", "proof", "problems", "included", "quote", "guarantee", "why-now", "faq", "book"];
+    const at = order.map((id) => h.indexOf(`id="${id}"`));
+    expect(at.every((i) => i >= 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+  });
+
+  test("the quote tool renders the default range and a waitlist CTA", () => {
+    const h = html("metal-roof-screw-down");
+    const start = h.indexOf(`id="quote"`);
+    const quote = h.slice(start, h.indexOf(`id="guarantee"`));
+    expect(quote).toContain("$4,280");
+    expect(quote).toContain("$4,730");
+    expect(quote).toContain("Save this estimate &amp; join the waitlist");
+    expect(h).not.toContain("Lock In");
+    expect(quote).toContain("When we launch");
+    expect(quote).toContain("New #12 self-sealing EPDM-washer screws");
+    expect(quote).toContain('aria-live="polite"');
+    expect(quote).toContain('id="sd-breakdown"');
+    expect(quote).toContain('aria-valuetext="2,000 square feet"');
+  });
+
+  test("rejuvenation has no quote tool", () => {
+    expect(html("roof-rejuvenation")).not.toContain(`id="quote"`);
   });
 
   test("sections appear in the spec order", () => {

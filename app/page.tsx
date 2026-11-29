@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { faqs, site } from "@/content";
+import { cta, faqs, site } from "@/content";
 import { home } from "@/content/home";
 import { posts } from "@/content/posts";
 import { reviews } from "@/content/reviews";
@@ -37,7 +37,7 @@ export default function Home() {
             <p className="mt-5 text-lg leading-relaxed text-white/80">{hero.intro}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="#contact" className="btn btn-primary">
-                Book Free Inspection
+                {cta.homeHero}
               </Link>
               <a href={`tel:${site.phone}`} className="btn btn-outline-light">
                 Call {site.phoneDisplay}
@@ -77,7 +77,7 @@ export default function Home() {
           <SectionHead
             eyebrow="Free roof check"
             title="Does your roof qualify for rejuvenation?"
-            intro="Answer 4 quick questions and we'll call you to go over your results and book a free inspection."
+            intro={`Answer 4 quick questions and we'll call you to go over your results and ${cta.verb} a free inspection.`}
           />
           <RoofAgeQuiz />
         </div>
@@ -205,7 +205,7 @@ export default function Home() {
             </p>
           </div>
           <div className="card p-6 sm:p-8">
-            <h3 className="text-xl font-extrabold">Book your free inspection</h3>
+            <h3 className="text-xl font-extrabold">{cta.formTitle}</h3>
             <p className="mb-5 text-sm text-muted">Takes less than 2 minutes.</p>
             <LeadForm variant="inspection" source="/" />
           </div>

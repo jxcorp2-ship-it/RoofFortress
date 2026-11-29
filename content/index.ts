@@ -2,16 +2,18 @@
 import { services } from "./services";
 import { faqs } from "./faqs";
 import { site } from "./site";
-import { COATING, LICENSED, OFFER_VALUES } from "./config";
+import { COATING, LAUNCH, LICENSED, OFFER_VALUES } from "./config";
+import { home } from "./home";
 import { validateContent, validatePosts } from "./validate";
 import { posts } from "./posts";
 import type { Service } from "./types";
 
 export { services, faqs, site, posts };
 export * from "./types";
+export { launchLine, cta } from "./launch";
 
 const errors = [
-  ...validateContent({ services, faqs, site, licensed: LICENSED, offerValues: OFFER_VALUES, coating: COATING }),
+  ...validateContent({ services, faqs, site, licensed: LICENSED, offerValues: OFFER_VALUES, coating: COATING, launch: LAUNCH, home }),
   ...validatePosts(posts),
 ];
 if (errors.length) throw new Error("Content validation failed:\n  - " + errors.join("\n  - "));

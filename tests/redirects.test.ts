@@ -8,8 +8,8 @@ import robots from "@/app/robots";
 const STATIC_ROUTES = ["/", "/services", "/blog", "/privacy", "/terms", "/roof-health-report", "/thank-you"];
 const routes = new Set([...STATIC_ROUTES, ...services.map((s) => `/services/${s.slug}`), ...posts.map((p) => `/blog/${p.slug}`)]);
 
-// Every .html page the old site published (from git history on main).
-const legacyFiles = execSync("git ls-tree --name-only main", { encoding: "utf8" })
+// Every .html page the old site published. Read from the last static-site commit (fixed history), since main no longer holds the old .html files after the Next.js site went live.
+const legacyFiles = execSync("git ls-tree --name-only 4ac372f", { encoding: "utf8" })
   .split("\n")
   .filter((f) => f.endsWith(".html"))
   .map((f) => "/" + f.split("/").pop());

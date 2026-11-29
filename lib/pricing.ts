@@ -1,6 +1,6 @@
 import { OFFER_VALUES, type OfferPricing, type RejuvenationPricing } from "@/content/config";
 
-export type PriceNow = { price: number; regular: number; onSpecial: boolean; label?: string; endsOn?: string; from?: boolean };
+export type PriceNow = { price: number; regular: number; onSpecial: boolean; kind?: "sale" | "reservation"; label?: string; endsOn?: string; jobWindow?: string; from?: boolean };
 
 /** Today's date in Nevada as YYYY-MM-DD. */
 function pacificDate(now: Date): string {
@@ -17,7 +17,7 @@ export function priceFor(pricing: RejuvenationPricing & { from?: boolean }, now:
   const { regular, special } = pricing;
   const from = pricing.from ? { from: true } : {};
   if (special && pacificDate(now) <= special.endsOn) {
-    return { price: special.price, regular, onSpecial: true, label: special.label, endsOn: special.endsOn, ...from };
+    return { price: special.price, regular, onSpecial: true, kind: special.kind, label: special.label, endsOn: special.endsOn, jobWindow: special.jobWindow, ...from };
   }
   return { price: regular, regular, onSpecial: false, ...from };
 }

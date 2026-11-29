@@ -1,11 +1,11 @@
 /**
  * Shared layout for the three headline offers (kind: "offer"), driven by `service.offer`.
- * Server component: only LeadForm and PriceTagView ship JS.
- * Section order (design 2026-11-28): hero, proof, problems, included, guarantee, why-now, photos, faq, book.
+ * Server component: only LeadForm, PriceTagView and (screw-down only) ScrewDownQuote ship JS.
+ * Section order (design 2026-11-28): hero, proof, problems, included, [quote: screw-down only], guarantee, why-now, photos, faq, book.
  * Coming-soon offers: waitlist form only, guarantee shown as "When we launch:", no booking.
  */
 import Image from "next/image";
-import { guaranteeLine } from "@/content";
+import { cta, guaranteeLine } from "@/content";
 import { site } from "@/content/site";
 import type { Service } from "@/content/types";
 import { reviews } from "@/content/reviews";
@@ -13,6 +13,7 @@ import { serviceSchema } from "@/lib/jsonld";
 import { JsonLd } from "./JsonLd";
 import { LeadForm } from "./LeadForm";
 import { PriceTag } from "./PriceTag";
+import { ScrewDownQuote } from "./ScrewDownQuote";
 import { Breadcrumbs, FAQList } from "./ui";
 
 const AREA = site.areaLine;
@@ -59,7 +60,7 @@ export function OfferPage({ service: s }: { service: Service }) {
             )}
           </div>
           <div className="card p-6 text-ink">
-            <h2 className="text-xl font-extrabold">{soon ? "Join the waitlist" : "Get your free inspection"}</h2>
+            <h2 className="text-xl font-extrabold">{soon ? "Join the waitlist" : cta.offerCard}</h2>
             <p className="mt-1 mb-4 text-sm text-muted">{soon ? "We'll text you when dates open." : site.hoursDisplay}</p>
             {form}
           </div>
@@ -117,6 +118,19 @@ export function OfferPage({ service: s }: { service: Service }) {
           </ul>
         </div>
       </section>
+
+      {s.slug === "metal-roof-screw-down" && (
+        <section id="quote" className="section scroll-mt-20">
+          <div className="container-x">
+            <p className="eyebrow">Instant estimate</p>
+            <h2 className="h2">Price your metal roof re-screw</h2>
+            <p className="mt-2 mb-8 max-w-2xl text-muted">
+              Move the controls to match your roof. The range updates as you go.
+            </p>
+            <ScrewDownQuote status={s.status} guarantee={gLine} />
+          </div>
+        </section>
+      )}
 
       {o.guarantee && (
         <section id="guarantee" className="bg-navy text-white">
@@ -179,7 +193,7 @@ export function OfferPage({ service: s }: { service: Service }) {
       <section id="book" className="section bg-brand-tint">
         <div className="container-x max-w-3xl">
           <div className="card p-6 sm:p-8">
-            <h2 className="h2">{soon ? `Get on the ${s.shortName.toLowerCase()} waitlist` : "Get your free 25-point inspection"}</h2>
+            <h2 className="h2">{soon ? `Get on the ${s.shortName.toLowerCase()} waitlist` : cta.offerBook}</h2>
             <p className="mt-2 mb-6 text-muted">
               {soon ? "Not booking yet. We'll text you as soon as dates open." : `Prefer to call? ${site.phoneDisplay} · ${site.hoursDisplay}`}
             </p>
