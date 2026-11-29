@@ -65,6 +65,16 @@ describe("offer pages", () => {
     expect(t).toContain("transferable");
   });
 
+  test("rejuvenation shows an honest launch reservation price with no strike-through", () => {
+    const h = html("roof-rejuvenation");
+    const t = text(h);
+    expect(t.toLowerCase()).toContain("reserve by feb 28, 2027");
+    expect(t).toContain("$2.15 per sq ft from launch");
+    expect(t).toContain("$1.75");
+    expect(h).not.toMatch(/<s[\s>]/);
+    expect(t).not.toMatch(/regular price/i);
+  });
+
   test("rejuvenation reads as a March reservation while pre-launch", () => {
     const t = text(html("roof-rejuvenation"));
     expect(t).toContain("Reserve my free March inspection");

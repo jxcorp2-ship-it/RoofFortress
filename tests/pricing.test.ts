@@ -5,14 +5,14 @@ import type { RejuvenationPricing } from "@/content/config";
 const pricing: RejuvenationPricing = {
   unit: "sq ft",
   regular: 2.15,
-  special: { price: 1.75, label: "Winter special", endsOn: "2027-02-28" },
+  special: { kind: "sale", price: 1.75, label: "Winter special", endsOn: "2027-02-28" },
   tiers: [],
 };
 
 describe("currentPrice", () => {
   test("special applies through the end date (Pacific time)", () => {
     const p = priceFor(pricing, new Date("2027-02-28T23:30:00-08:00"));
-    expect(p).toMatchObject({ price: 1.75, regular: 2.15, onSpecial: true, label: "Winter special", endsOn: "2027-02-28" });
+    expect(p).toMatchObject({ price: 1.75, regular: 2.15, onSpecial: true, kind: "sale", label: "Winter special", endsOn: "2027-02-28" });
   });
 
   test("regular price the moment the special ends", () => {

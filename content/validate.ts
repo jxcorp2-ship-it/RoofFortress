@@ -121,6 +121,12 @@ export function validateContent(input: ContentInput): string[] {
     const special = pricing.special;
     if (!special) continue;
     if (!isDate(special.endsOn)) errors.push(`OFFER_VALUES.${key}.special.endsOn: needs a real YYYY-MM-DD end date`);
+    if (special.kind === "reservation" && !special.jobWindow) {
+      errors.push(`OFFER_VALUES.${key}.special.jobWindow: a reservation special needs the job window (e.g. "March–April 2027")`);
+    }
+    if (special.kind === "sale" && launch.preLaunch) {
+      errors.push(`OFFER_VALUES.${key}.special: a strike-through sale is not allowed while pre-launch (no jobs have sold at the regular price yet); use kind "reservation"`);
+    }
     if (special.price >= pricing.regular) errors.push(`OFFER_VALUES.${key}.special.price: must be below the regular price`);
     for (const s of services) {
       if (s.status === "coming-soon" && s.pricing === key) {

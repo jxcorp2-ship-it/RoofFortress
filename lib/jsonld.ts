@@ -50,6 +50,7 @@ export function serviceSchema(s: Service) {
       "@type": "Offer",
       priceSpecification: { "@type": "UnitPriceSpecification", price: p.price, priceCurrency: "USD", unitText: "sq ft" },
       ...(p.onSpecial && { validThrough: p.endsOn }),
+      ...(p.onSpecial && p.kind === "reservation" && { description: `Launch reservation price; work scheduled ${p.jobWindow}` }),
     },
   };
 }

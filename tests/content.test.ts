@@ -50,9 +50,31 @@ describe("validateContent", () => {
 
   test("a special without a valid endsOn is rejected", () => {
     const input = real();
-    const rejuvenation = { ...input.offerValues.rejuvenation, special: { price: 1.75, label: "Deal", endsOn: "soon" } };
+    const rejuvenation = { ...input.offerValues.rejuvenation, special: { kind: "reservation" as const, jobWindow: "March–April 2027", price: 1.75, label: "Deal", endsOn: "soon" } };
     const errors = validateContent({ ...input, offerValues: { ...input.offerValues, rejuvenation } });
     expect(errors.join("\n")).toMatch(/endsOn/);
+  });
+
+  test("a sale special (strike-through) is rejected while pre-launch", () => {
+    const input = real();
+    const rejuvenation = { ...input.offerValues.rejuvenation, special: { kind: "sale" as const, price: 1.75, label: "Deal", endsOn: "2027-02-28" } };
+    const errors = validateContent({ ...input, offerValues: { ...input.offerValues, rejuvenation } });
+    expect(errors.join("\n")).toMatch(/strike-through/);
+    expect(errors.join("\n")).toMatch(/pre-launch/);
+  });
+
+  test("a sale special is allowed once launched", () => {
+    const input = real();
+    const rejuvenation = { ...input.offerValues.rejuvenation, special: { kind: "sale" as const, price: 1.75, label: "Deal", endsOn: "2027-02-28" } };
+    const errors = validateContent({ ...input, launch: { ...input.launch, preLaunch: false }, licensed: { active: true, licenseNumber: "1" }, offerValues: { ...input.offerValues, rejuvenation } });
+    expect(errors.join("\n")).not.toMatch(/strike-through/);
+  });
+
+  test("a reservation special without jobWindow is rejected", () => {
+    const input = real();
+    const rejuvenation = { ...input.offerValues.rejuvenation, special: { kind: "reservation" as const, price: 1.75, label: "Deal", endsOn: "2027-02-28" } };
+    const errors = validateContent({ ...input, offerValues: { ...input.offerValues, rejuvenation } });
+    expect(errors.join("\n")).toMatch(/jobWindow/);
   });
 
   test.each(["{{price}}", "Saturday", "Mon–Sat", "leak repair", "algae", "moss removal", "elevate", "seamless", "unlock"])(
@@ -117,15 +139,15 @@ describe("validateContent", () => {
 
     test("the screw-down special needs a valid end date and a lower price", () => {
       const input = real();
-      const screwDown = { ...input.offerValues.screwDown, special: { price: 1.5, label: "Deal", endsOn: "soon" } };
+      const screwDown = { ...input.offerValues.screwDown, special: { kind: "reservation" as const, jobWindow: "March–April 2027", price: 1.5, label: "Deal", endsOn: "soon" } };
       expect(validateContent({ ...input, offerValues: { ...input.offerValues, screwDown } }).join("\n")).toMatch(/screwDown.*endsOn/);
-      const high = { ...screwDown, special: { price: 9, label: "Deal", endsOn: "2027-01-01" } };
+      const high = { ...screwDown, special: { kind: "reservation" as const, jobWindow: "March–April 2027", price: 9, label: "Deal", endsOn: "2027-01-01" } };
       expect(validateContent({ ...input, offerValues: { ...input.offerValues, screwDown: high } }).join("\n")).toMatch(/screwDown.*below/);
     });
 
     test("a coming-soon service cannot show a special", () => {
       const input = withService("metal-roof-screw-down", { pricing: "screwDown" });
-      const screwDown = { ...input.offerValues.screwDown, special: { price: 1.0, label: "Deal", endsOn: "2027-01-01" } };
+      const screwDown = { ...input.offerValues.screwDown, special: { kind: "reservation" as const, jobWindow: "March–April 2027", price: 1.0, label: "Deal", endsOn: "2027-01-01" } };
       const errors = validateContent({ ...input, offerValues: { ...input.offerValues, screwDown } });
       expect(errors.join("\n")).toMatch(/coming-soon.*special/);
     });
