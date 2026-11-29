@@ -79,7 +79,7 @@ describe("offer pages", () => {
     const t = text(html("roof-rejuvenation"));
     expect(t).toContain("Reserve my free March inspection");
     expect(t).not.toContain("Get my free inspection");
-    expect(t).toContain("We book up to 10 roofs a week.");
+    expect(t).toContain("We&#x27;ll take up to 10 roofs a week from March 2027.");
   });
 
   test("an unconfirmed photo is not presented as our job", () => {
@@ -114,6 +114,8 @@ describe("offer pages", () => {
     expect(quote).toContain("When we launch");
     expect(quote).toContain("New #12 self-sealing EPDM-washer screws");
     expect(quote).toContain('aria-live="polite"');
+    expect(quote).toContain('id="sd-breakdown"');
+    expect(quote).toContain('aria-valuetext="2,000 square feet"');
   });
 
   test("rejuvenation has no quote tool", () => {

@@ -36,7 +36,7 @@ const COATING_PROMISE = /guarant|warrant/i;
 const REJUVENATION = "roof-rejuvenation";
 const COATING_SLUG = "roof-coating";
 /** Pre-launch: nothing can be done soon, so no copy may promise it. */
-const PRE_LAUNCH_BANNED = /\b(book now|this week|today|same[- ]day|tomorrow)\b/i;
+const PRE_LAUNCH_BANNED = /\b(book now|we book|this week|today|same[- ]day|tomorrow)\b/i;
 
 /** Every string inside a value, with a dotted path for error messages. */
 function strings(value: unknown, path: string): [string, string][] {

@@ -179,7 +179,12 @@ describe("pre-launch mode", () => {
   test("launchLine names the launch month and weekly capacity", () => {
     const line = launchLine() ?? "";
     expect(line).toContain("March 2027");
-    expect(line).toContain("10 roofs a week");
+    expect(line).toBe("Taking reservations now for March 2027. We'll take up to 10 roofs a week.");
+  });
+
+  test("\"we book\" copy is rejected while pre-launch", () => {
+    const errors = validateContent(withService("roof-inspection", { intro: "We book up to 10 roofs a week." }));
+    expect(errors.join("\n")).toMatch(/we book/i);
   });
 
   test("pre-launch must stay on while not licensed", () => {

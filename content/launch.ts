@@ -9,12 +9,16 @@ const pre = LAUNCH.preLaunch;
 /** "March" from "March 2027". */
 export const launchMonth = LAUNCH.label.split(" ")[0];
 
-/** "We book up to 10 roofs a week." */
-export const capacityLine = `We book up to ${LAUNCH.capacityPerWeek} roofs a week.`;
+/** Pre-launch we only take reservations, so never "we book". */
+export const capacityLine = pre
+  ? `We'll take up to ${LAUNCH.capacityPerWeek} roofs a week from ${LAUNCH.label}.`
+  : `We book up to ${LAUNCH.capacityPerWeek} roofs a week.`;
 
 /** The site-wide strip under the header. */
 export function launchLine(): string | null {
-  return pre ? `Taking reservations now for ${LAUNCH.label}. ${capacityLine}` : capacityLine;
+  return pre
+    ? `Taking reservations now for ${LAUNCH.label}. We'll take up to ${LAUNCH.capacityPerWeek} roofs a week.`
+    : capacityLine;
 }
 
 /** Earliest date the inspection form offers (YYYY-MM-DD), given today's date. */

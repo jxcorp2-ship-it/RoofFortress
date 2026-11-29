@@ -142,6 +142,7 @@ export function ScrewDownQuote({ status, guarantee }: Props) {
             max={CFG.area.max}
             step={50}
             value={area}
+            aria-valuetext={`${area.toLocaleString()} square feet`}
             onChange={(e) => commit(Number(e.target.value))}
             className="w-full accent-brand-dark"
           />
@@ -253,16 +254,14 @@ export function ScrewDownQuote({ status, guarantee }: Props) {
         >
           {showBreakdown ? "Hide breakdown" : "Show breakdown"}
         </button>
-        {showBreakdown && (
-          <dl id="sd-breakdown" className="mt-2 grid gap-1 text-sm">
-            {breakdown.map(([k, v]) => (
-              <div key={k} className="flex justify-between gap-4 border-b border-line py-1">
-                <dt className="text-muted">{k}</dt>
-                <dd className="font-semibold text-navy">{formatUSD(v)}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
+        <dl id="sd-breakdown" hidden={!showBreakdown} className="mt-2 grid gap-1 text-sm">
+          {breakdown.map(([k, v]) => (
+            <div key={k} className="flex justify-between gap-4 border-b border-line py-1">
+              <dt className="text-muted">{k}</dt>
+              <dd className="font-semibold text-navy">{formatUSD(v)}</dd>
+            </div>
+          ))}
+        </dl>
 
         {!formOpen ? (
           <button type="button" className="btn btn-primary mt-5 w-full" onClick={() => setFormOpen(true)}>
